@@ -1,0 +1,13 @@
+observation_date,term_years,cgb_yield_pct,chinabond_cp_mtn_implied_aaa_yield_pct,source_url
+2026-06-25,3,1.2926,1.6401,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-06-25&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-06-25
+2026-06-25,5,1.4415,1.7886,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-06-25&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-06-25
+2026-06-25,7,1.5728,1.9790,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-06-25&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-06-25
+2026-07-23,3,1.2858,1.6553,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-07-23&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-07-23
+2026-07-23,5,1.4401,1.7758,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-07-23&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-07-23
+2026-07-23,7,1.5676,1.9255,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-07-23&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-07-23
+2026-08-26,3,1.2639,1.6668,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-08-26&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-08-26
+2026-08-26,5,1.3984,1.7430,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-08-26&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-08-26
+2026-08-26,7,1.5254,1.8616,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-08-26&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-08-26
+2026-09-20,3,1.2768,1.6431,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-09-20&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-09-20
+2026-09-20,5,1.4055,1.7001,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-09-20&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-09-20
+2026-09-20,7,1.5054,1.8245,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-09-20&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-09-20

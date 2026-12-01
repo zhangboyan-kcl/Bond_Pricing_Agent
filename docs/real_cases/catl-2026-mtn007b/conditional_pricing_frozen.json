@@ -1,0 +1,53 @@
+{
+  "status": "conditional_unapproved_historical_reconstruction",
+  "as_of": "2026-09-20",
+  "selected": [
+    {
+      "bond_id": "102682370",
+      "age_days": 87,
+      "weight": "0.30700369",
+      "issue_spread_bp": "15.85000000",
+      "historical_proxy_bp": "34.71000000",
+      "market_proxy_change_bp": "-5.25000000",
+      "aligned_spread_bp": "10.60000000"
+    },
+    {
+      "bond_id": "102682762",
+      "age_days": 59,
+      "weight": "0.33157802",
+      "issue_spread_bp": "13.99000000",
+      "historical_proxy_bp": "33.57000000",
+      "market_proxy_change_bp": "-4.11000000",
+      "aligned_spread_bp": "9.88000000"
+    },
+    {
+      "bond_id": "102683377",
+      "age_days": 25,
+      "weight": "0.36141829",
+      "issue_spread_bp": "15.16000000",
+      "historical_proxy_bp": "34.46000000",
+      "market_proxy_change_bp": "-5.00000000",
+      "aligned_spread_bp": "10.16000000"
+    }
+  ],
+  "benchmark_pct": "1.40550000",
+  "target_proxy_spread_bp": "29.46000000",
+  "weighted_issue_spread_bp": "14.98388626",
+  "weighted_proxy_market_adjustment_bp": "-4.78164648",
+  "assumed_credit_adjustment_bp": 0,
+  "matching_structure_adjustment_bp": 0,
+  "aligned_stddev_bp": "0.28921866",
+  "fair_yield_pct": "1.50752240",
+  "range_pct": [
+    "1.50463021",
+    "1.51041458"
+  ],
+  "flat_market_sensitivity_pct": "1.55533886",
+  "credit_sensitivity_pct": {
+    "-10": "1.40752240",
+    "-5": "1.45752240",
+    "0": "1.50752240",
+    "5": "1.55752240",
+    "10": "1.60752240"
+  }
+}

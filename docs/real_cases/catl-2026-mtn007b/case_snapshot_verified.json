@@ -1,0 +1,429 @@
+{
+  "data_type": "real",
+  "as_of": "2026-09-20",
+  "yield_unit": "pct",
+  "spread_unit": "bp",
+  "benchmark_series": "中债国债收益率曲线（到期）",
+  "credit_spread_series": null,
+  "target": {
+    "bond_id": "宁德时代新能源科技股份有限公司2026年度第七期绿色科技创新债券（品种二）",
+    "issuer": "宁德时代新能源科技股份有限公司",
+    "industry": "锂离子电池制造（动力与储能）",
+    "market": "interbank",
+    "bond_type": "MTN",
+    "issue_date": "2026-09-21",
+    "term_years": 5,
+    "subject_rating": "AAA",
+    "bond_rating": null,
+    "coupon_type": "fixed",
+    "options": [],
+    "enhancements": [],
+    "is_innovation": true,
+    "issue_amount": null,
+    "amount_unit": null,
+    "evidence": {
+      "source": "https://www.shclearing.com.cn/wcm/shch/pages/client/download/download.jsp?FileName=P020260920528639951886.pdf",
+      "published_on": "2026-09-20",
+      "position": "印刷页19–21，第三章；仅载主体AAA，债项评级留空待独立核验",
+      "data_type": "real",
+      "period_end": null
+    }
+  },
+  "comparables": [
+    {
+      "bond_id": "102682370",
+      "issuer": "宁德时代新能源科技股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "market": "interbank",
+      "bond_type": "MTN",
+      "issue_date": "2026-06-25",
+      "term_years": 5,
+      "subject_rating": "AAA",
+      "bond_rating": "NR",
+      "coupon_type": "fixed",
+      "options": [],
+      "enhancements": [],
+      "is_innovation": true,
+      "issue_amount": 10,
+      "amount_unit": "人民币亿元",
+      "evidence": {
+        "source": "https://www.shclearing.com.cn/wcm/shch/pages/client/download/download.jsp?FileName=P020260624554794982954.pdf",
+        "published_on": "2026-06-24",
+        "position": "第三章印刷页18–20；发行结果及债项未评级另见 I01",
+        "data_type": "real",
+        "period_end": null
+      },
+      "issue_yield_pct": 1.6
+    },
+    {
+      "bond_id": "102682762",
+      "issuer": "宁德时代新能源科技股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "market": "interbank",
+      "bond_type": "MTN",
+      "issue_date": "2026-07-23",
+      "term_years": 5,
+      "subject_rating": "AAA",
+      "bond_rating": "NR",
+      "coupon_type": "fixed",
+      "options": [],
+      "enhancements": [],
+      "is_innovation": true,
+      "issue_amount": 10,
+      "amount_unit": "人民币亿元",
+      "evidence": {
+        "source": "https://www.shclearing.com.cn/wcm/shch/pages/client/download/download.jsp?FileName=P020260722534035353773.pdf",
+        "published_on": "2026-07-22",
+        "position": "第三章印刷页18–20；发行结果及债项未评级另见 I02",
+        "data_type": "real",
+        "period_end": null
+      },
+      "issue_yield_pct": 1.58
+    },
+    {
+      "bond_id": "102683377",
+      "issuer": "宁德时代新能源科技股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "market": "interbank",
+      "bond_type": "MTN",
+      "issue_date": "2026-08-26",
+      "term_years": 5,
+      "subject_rating": "AAA",
+      "bond_rating": "NR",
+      "coupon_type": "fixed",
+      "options": [],
+      "enhancements": [],
+      "is_innovation": true,
+      "issue_amount": 12,
+      "amount_unit": "人民币亿元",
+      "evidence": {
+        "source": "https://www.shclearing.com.cn/wcm/shch/pages/client/download/download.jsp?FileName=P020260825533794031106.pdf",
+        "published_on": "2026-08-25",
+        "position": "第三章印刷页18–20；发行结果及债项未评级另见 I03|I04",
+        "data_type": "real",
+        "period_end": null
+      },
+      "issue_yield_pct": 1.55
+    }
+  ],
+  "benchmarks": [
+    {
+      "market": "interbank",
+      "date": "2026-06-25",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 3,
+      "yield_pct": 1.2926,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-06-25&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-06-25",
+        "published_on": "2026-06-25",
+        "position": "中债国债收益率曲线（到期），3年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-06-25",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 5,
+      "yield_pct": 1.4415,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-06-25&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-06-25",
+        "published_on": "2026-06-25",
+        "position": "中债国债收益率曲线（到期），5年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-06-25",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 7,
+      "yield_pct": 1.5728,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-06-25&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-06-25",
+        "published_on": "2026-06-25",
+        "position": "中债国债收益率曲线（到期），7年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-07-23",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 3,
+      "yield_pct": 1.2858,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-07-23&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-07-23",
+        "published_on": "2026-07-23",
+        "position": "中债国债收益率曲线（到期），3年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-07-23",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 5,
+      "yield_pct": 1.4401,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-07-23&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-07-23",
+        "published_on": "2026-07-23",
+        "position": "中债国债收益率曲线（到期），5年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-07-23",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 7,
+      "yield_pct": 1.5676,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-07-23&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-07-23",
+        "published_on": "2026-07-23",
+        "position": "中债国债收益率曲线（到期），7年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-08-26",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 3,
+      "yield_pct": 1.2639,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-08-26&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-08-26",
+        "published_on": "2026-08-26",
+        "position": "中债国债收益率曲线（到期），3年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-08-26",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 5,
+      "yield_pct": 1.3984,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-08-26&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-08-26",
+        "published_on": "2026-08-26",
+        "position": "中债国债收益率曲线（到期），5年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-08-26",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 7,
+      "yield_pct": 1.5254,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-08-26&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-08-26",
+        "published_on": "2026-08-26",
+        "position": "中债国债收益率曲线（到期），7年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-09-20",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 3,
+      "yield_pct": 1.2768,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-09-20&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-09-20",
+        "published_on": "2026-09-20",
+        "position": "中债国债收益率曲线（到期），3年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-09-20",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 5,
+      "yield_pct": 1.4055,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-09-20&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-09-20",
+        "published_on": "2026-09-20",
+        "position": "中债国债收益率曲线（到期），5年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    },
+    {
+      "market": "interbank",
+      "date": "2026-09-20",
+      "series": "中债国债收益率曲线（到期）",
+      "term_years": 7,
+      "yield_pct": 1.5054,
+      "evidence": {
+        "source": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?endDate=2026-09-20&gjqx=0&locale=cn_ZH&qxId=ycqx&startDate=2026-09-20",
+        "published_on": "2026-09-20",
+        "position": "中债国债收益率曲线（到期），7年日期行",
+        "data_type": "real",
+        "period_end": null
+      }
+    }
+  ],
+  "credit_spreads": [],
+  "financials": [
+    {
+      "issuer": "宁德时代新能源科技股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://static.cninfo.com.cn/finalpage/2026-07-25/1225441586.PDF",
+        "published_on": "2026-07-25",
+        "position": "第二节财务指标、第三节经营讨论、第八节合并报表和附注",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 1138880.789,
+        "total_liabilities": 724925.558,
+        "interest_bearing_debt": 149001.893,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": 42869.478,
+        "operating_cash_flow": 60216.851,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "中创新航科技集团股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0828/2026082803039_c.pdf",
+        "published_on": "2026-08-28",
+        "position": "印刷页2–5合并简明报表，管理层讨论及流动资金与财务资源",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 169048.383,
+        "total_liabilities": 110966.631,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": 2863.6,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "国轩高科股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225495934.PDF",
+        "published_on": "2026-08-25",
+        "position": "第二节会计数据、第八节合并资产负债表与现金流量表",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 143505.03000128,
+        "total_liabilities": 102943.22731454,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": 427.95205483,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "惠州亿纬锂能股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-20/65c64f9e-abde-4f3f-af3e-3239b8975341.PDF",
+        "published_on": "2026-08-20",
+        "position": "第二节会计数据、第三节现金流、第八节合并资产负债表",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 138460.57513869,
+        "total_liabilities": 88062.33874686,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": -387.92072212,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    }
+  ],
+  "research": {
+    "status": "formal_pricing_blocked_conditional_scenario_available",
+    "cutoff_cst": "2026-09-20T23:59:59+08:00",
+    "case_id": "C01",
+    "comparable_window": {
+      "start": "2026-06-22",
+      "end": "2026-09-19",
+      "minimum_count": 3
+    },
+    "underwriting_window": {
+      "start": "2026-09-21",
+      "end": "2027-09-20"
+    },
+    "neutral_target_metadata": {
+      "planned_size_cny_100m": 5,
+      "planned_interest_start": "2026-09-22",
+      "book_date_basis": "2026-09-21 09:00–18:00，北京时间，按申购说明原始安排",
+      "initial_book_range_pct": [
+        1.5,
+        2.1
+      ],
+      "book_source": "https://www.shclearing.com.cn/wcm/shch/pages/client/download/download.jsp?FileName=P020260920539985646970.pdf"
+    },
+    "structural_candidates": [
+      "102682370",
+      "102682762",
+      "102683377"
+    ],
+    "blockers": [
+      "目标发行前文件仅列主体评级，债项状态待独立确认",
+      "四日外部主体AAA、同市场、普通MTN、同期限及同基准利差未取得",
+      "没有量化信用调整依据和审批；同窗口流动性数据仍缺"
+    ],
+    "result_isolation": "冻结文件中仅含发行前可用资料及历史可比发行结果；目标结果另存。"
+  }
+}
