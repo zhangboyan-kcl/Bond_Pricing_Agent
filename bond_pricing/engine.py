@@ -1,12 +1,13 @@
 """Primary issuance valuation and review controls."""
+from copy import deepcopy
 from functools import cached_property
 from math import fsum, isclose
 
-from .comparables import industry_summary, load_comparables, select
+from .comparables import industry_summary, load_comparables, market_aligned_deviation, select
 from .credit import credit_profile, financial_records
 from .curves import CurveBook
 from .schema import (
-    Bond, Config, DATA_TYPES, Evidence, InputError, bp_to_pct, day, mapping, number, optional, string,
+    Bond, Config, DATA_TYPES, Evidence, InputError, beijing_today, bp_to_pct, day, flag, mapping, number, optional, string,
     yield_difference_bp,
 )
 
@@ -18,6 +19,10 @@ def approval(raw, as_of, data_type, field):
     if raw is None:
         return None
     item = mapping(raw, field)
+    state = string(item.get("status", "approved"), f"{field}.status", ("approved", "pending", "rejected", "revoked"))
+    confirmed = flag(item.get("approved", True), f"{field}.approved")
+    if state != "approved" or not confirmed:
+        return None
     approved_on = day(item.get("approved_on"), f"{field}.approved_on")
     if approved_on > as_of:
         raise InputError(f"{field} 审批日期晚于估值日")
@@ -27,7 +32,7 @@ def approval(raw, as_of, data_type, field):
     return {
         "record_id": string(item.get("record_id"), f"{field}.record_id"),
         "reviewer": string(item.get("reviewer"), f"{field}.reviewer"),
-        "approved_on": approved_on.isoformat(), "evidence": evidence.view(),
+        "status": state, "approved_on": approved_on.isoformat(), "evidence": evidence.view(),
     }
 
 
@@ -39,6 +44,8 @@ def adjustment(raw, as_of, data_type, field, *, require_approval=False):
     method = string(obj.get("basis_type"), f"{field}.basis_type", ("market_evidence", "manual_assumption"))
     source = Evidence.parse(obj.get("evidence"), as_of, data_type, f"{field}.evidence")
     record = approval(obj.get("approval"), as_of, data_type, f"{field}.approval")
+    if record is not None and day(record["approved_on"], f"{field}.approval.approved_on") < source.published_on:
+        raise InputError(f"{field} 审批早于调整依据的发布日期")
     requires = require_approval or bp != 0
     available = not requires or record is not None or data_type == "simulated"
     status = "approved" if record else "scenario" if requires and available else "unapproved" if requires else "documented"
@@ -50,11 +57,14 @@ def adjustment(raw, as_of, data_type, field, *, require_approval=False):
 
 class PricingEngine:
     def __init__(self, raw, config=None):
-        self.case = mapping(raw, "case")
+        self.case = deepcopy(mapping(raw, "case"))
         if self.case.get("yield_unit") != "pct" or self.case.get("spread_unit") != "bp":
             raise InputError("案例须显式声明 yield_unit=pct、spread_unit=bp")
         self.as_of = day(self.case.get("as_of"), "as_of")
         self.data_type = string(self.case.get("data_type"), "data_type", DATA_TYPES)
+        self._today = beijing_today()
+        if self.data_type == "real" and self.as_of > self._today:
+            raise InputError("真实估值日晚于当前北京时间日期")
         self.target = Bond.parse(self.case.get("target"), self.as_of, self.data_type)
         if any(key in self.case["target"] for key in ("issue_yield_pct", "actual_yield_pct", "actual_issue_result")):
             raise InputError("目标券实际发行结果必须与定价输入分开")
@@ -151,8 +161,10 @@ class PricingEngine:
                 if self.market_series is None:
                     raise InputError("缺少一致口径的市场利差系列")
                 args = (self.market_series, bond["term_years"], bond["subject_rating"])
-                current = credit_curves.interpolate(bond["market"], self.as_of, *args)
-                historical = credit_curves.interpolate(bond["market"], day(bond["issue_date"], "issue_date"), *args)
+                current = credit_curves.interpolate(bond["market"], self.as_of, *args, benchmark_series=self.benchmark_series)
+                historical = credit_curves.interpolate(
+                    bond["market"], day(bond["issue_date"], "issue_date"), *args, benchmark_series=self.benchmark_series,
+                )
                 change = current["spread_bp"] - historical["spread_bp"]
                 rows.append({
                     "bond_id": row["bond_id"], "weight": row["weight"], "change_bp": change,
@@ -168,7 +180,7 @@ class PricingEngine:
         return {
             "bp": fsum(row["weighted_change_bp"] for row in rows), "status": "observed", "rows": rows,
             "missing": [], "complete_observations": True,
-            "reason": "同市场、主体评级和可比券期限的信用利差变化，按可比权重汇总",
+            "reason": "同市场、主体评级、期限及基准的信用利差变化，按可比权重汇总",
         }
 
     @cached_property
@@ -200,17 +212,19 @@ class PricingEngine:
             "comparable_spread_bp": selection["weighted_spread_bp"],
             "market_adjustment_bp": market["bp"], "credit_adjustment_bp": credit["bp"], "terms_adjustment_bp": terms["bp"],
         }
+        deviation = market_aligned_deviation(selection, market)
         result = {
             "status": "blocked" if review else "reference", "formula": FORMULA, "components": components,
             "fair_yield_pct": None, "range_pct": None, "range_kind": RANGE_KIND,
-            "weighted_stddev_bp": selection["weighted_stddev_bp"], "range_multiplier": self.config.range_multiplier,
+            "weighted_stddev_bp": deviation, "range_multiplier": self.config.range_multiplier,
+            "raw_weighted_stddev_bp": selection["weighted_stddev_bp"],
             "benchmark": baseline, "market": market, "credit_adjustment": credit, "terms_adjustment": terms, "review": review,
         }
         if review:
             return result
         spread = fsum(components[key] for key in components if key != "benchmark_pct")
         fair = components["benchmark_pct"] + bp_to_pct(spread)
-        half = bp_to_pct(self.config.range_multiplier * selection["weighted_stddev_bp"])
+        half = bp_to_pct(self.config.range_multiplier * deviation)
         result.update(fair_yield_pct=fair, range_pct=[fair - half, fair + half])
         if self.data_type == "simulated":
             review.append("模拟估值仅供情景演示")
@@ -234,7 +248,10 @@ class PricingEngine:
     def subscription(self):
         priced = self.pricing
         notes = list(priced["review"])
+        if self.data_type == "real" and self.as_of < self._today:
+            notes.append("估值日早于当前北京时间日期，需重新核对当前簿记及审批")
         quote = low = high = floor = None
+        quote_source = None
         book = self.case.get("book")
         if book is None:
             notes.append("缺少簿记区间及当前询价")
@@ -248,6 +265,11 @@ class PricingEngine:
             source = Evidence.parse(book.get("evidence"), self.as_of, self.data_type, "book.evidence").view()
             quote = optional(book.get("quote_pct"), "book.quote_pct", lambda v, k: number(v, k, -5, 50))
             floor = optional(book.get("internal_floor_pct"), "book.internal_floor_pct", lambda v, k: number(v, k, -5, 50))
+            if quote is not None:
+                quote_record = Evidence.parse(book.get("quote_evidence", book["evidence"]), self.as_of, self.data_type, "book.quote_evidence")
+                quote_source = quote_record.view()
+                if self.data_type == "real" and quote_record.published_on < self.as_of:
+                    notes.append("询价早于估值日，需核实当日询价")
         model = priced["fair_yield_pct"]
         minimum = max(model, floor) if model is not None and floor is not None else model
         within = low <= quote <= high if low is not None and quote is not None else None
@@ -275,7 +297,8 @@ class PricingEngine:
             "status": "pending_review" if notes else "eligible_for_human_review",
             "model_yield_pct": model, "reference_min_yield_pct": minimum, "internal_floor_pct": floor,
             "book_range_pct": [low, high] if low is not None else None, "book_evidence": source,
-            "quote_pct": quote, "quote_gap_bp": yield_difference_bp(quote, model) if quote is not None and model is not None else None,
+            "quote_pct": quote, "quote_evidence": quote_source,
+            "quote_gap_bp": yield_difference_bp(quote, model) if quote is not None and model is not None else None,
             "within_book": within, "meets_reference_yield": enough, "reviews": reviews,
             "review_items": list(dict.fromkeys(notes)),
         }

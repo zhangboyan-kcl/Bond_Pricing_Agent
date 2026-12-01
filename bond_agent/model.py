@@ -8,8 +8,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from bond_pricing.schema import load_json
+
 from .events import SECRET
-from .knowledge import load_json
 from .tools import Tools
 
 TOKEN_FIELDS = ("prompt_tokens", "completion_tokens", "total_tokens")

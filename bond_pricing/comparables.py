@@ -5,6 +5,23 @@ from math import fsum, sqrt
 from .schema import Bond, InputError, array, yield_difference_bp
 
 
+def _weighted_spread_stats(weighted_spreads):
+    mean = fsum(weight * spread for weight, spread in weighted_spreads)
+    deviation = sqrt(fsum(weight * (spread - mean) ** 2 for weight, spread in weighted_spreads))
+    return mean, deviation
+
+
+def market_aligned_deviation(selection, market):
+    if market["status"] != "observed":
+        return selection["weighted_stddev_bp"]
+    change = {row["bond_id"]: row["change_bp"] for row in market["rows"]}
+    _, deviation = _weighted_spread_stats([
+        (row["weight"], row["issue_spread_bp"] + change[row["bond_id"]])
+        for row in selection["entries"] if row["selected"]
+    ])
+    return deviation
+
+
 def load_comparables(raw_rows, as_of, data_type, target_id):
     rows = array(raw_rows, "comparables")
     ids = [
@@ -90,10 +107,9 @@ def select(target, records, as_of, benchmarks, series, config):
     for entry in chosen:
         entry["weight"] = entry["raw_weight"] / total
     eligible = len(chosen) >= config.min_comparables
-    mean = fsum(entry["weight"] * entry["issue_spread_bp"] for entry in chosen) if eligible else None
-    deviation = (
-        sqrt(fsum(entry["weight"] * (entry["issue_spread_bp"] - mean) ** 2 for entry in chosen)) if eligible else None
-    )
+    mean, deviation = _weighted_spread_stats([
+        (entry["weight"], entry["issue_spread_bp"]) for entry in chosen
+    ]) if eligible else (None, None)
     return {
         "entries": sorted(entries, key=lambda entry: (not entry["selected"], not entry["same_issuer"], -entry["weight"])),
         "selected_count": len(chosen), "required_count": config.min_comparables, "eligible": eligible,

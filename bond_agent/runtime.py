@@ -3,10 +3,9 @@ from dataclasses import dataclass
 import json
 import re
 
-from bond_pricing.schema import InputError, integer, string
+from bond_pricing.schema import InputError, integer, load_json, string
 
 from .events import redact, sources
-from .knowledge import load_json
 from .model import MockClient, ModelError, ModelTurn, TOKEN_FIELDS, environment_limit, usable_usage
 from .planner import scenario_deltas, task_for
 from .prompt import SYSTEM
@@ -134,19 +133,21 @@ class Agent:
         except (InputError, ModelError) as error:
             outcome.update(error=redact(str(error)), status="partial" if tools.outputs else "failed")
         try:
-            check_pricing(tools.outputs)
-        except (ValueError, KeyError, TypeError):
+            check_pricing(tools.outputs, tools.events)
+        except (ValueError, KeyError, IndexError, TypeError):
             outcome.update(error="工具定价一致性核对失败，发行定价已撤回", status="failed")
             tools.outputs.pop("issue_pricing", None)
             tools.outputs.pop("subscription_review", None)
+            tools.outputs.pop("pricing_sensitivity", None)
             for item in tools.events:
                 if item["tool"] in {"issue_pricing", "subscription_review", "pricing_sensitivity"}:
                     item["status"] = "quarantined"
                     item["exception_reason"] = outcome["error"]
-        if outcome["status"] == "completed" and (outcome["interpretation"]["missing"] or any(
-            item["status"] != "ok" for item in tools.events
-        )):
-            outcome["status"] = "review"
+        if outcome["status"] == "completed":
+            if not tools.outputs and not outcome["interpretation"]["missing"]:
+                outcome.update(status="review", error="未获得支持研究结论的工具结果")
+            elif outcome["interpretation"]["missing"] or any(item["status"] != "ok" for item in tools.events):
+                outcome["status"] = "review"
         outcome["events"] = tools.events
         outcome["outputs"] = tools.outputs
         outcome["sources"] = sources(tools.events)

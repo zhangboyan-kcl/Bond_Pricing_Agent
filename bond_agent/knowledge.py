@@ -2,14 +2,13 @@
 from copy import deepcopy
 from csv import DictReader
 from io import BytesIO, StringIO
-import json
 from pathlib import Path
 import re
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
 from bond_pricing.demo import ROOT
-from bond_pricing.schema import Evidence, InputError, integer, mapping, string
+from bond_pricing.schema import Evidence, InputError, integer, load_json, mapping, string
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
 CSV_SECTIONS = ("comparables", "benchmarks", "credit_spreads", "financials")
@@ -25,22 +24,6 @@ def decode_text(blob):
         return blob.decode("utf-8-sig")
     except UnicodeDecodeError:
         raise InputError("文本文件必须使用 UTF-8") from None
-
-
-def load_json(text):
-    def unique_pairs(pairs):
-        result = dict(pairs)
-        if len(result) != len(pairs):
-            raise InputError("JSON 包含重复字段")
-        return result
-
-    def reject_constant(_):
-        raise InputError("JSON 不支持非有限数值")
-
-    try:
-        return json.loads(text, object_pairs_hook=unique_pairs, parse_constant=reject_constant)
-    except (json.JSONDecodeError, TypeError, RecursionError):
-        raise InputError("JSON 格式不正确") from None
 
 
 def import_case(blob):

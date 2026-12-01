@@ -1,6 +1,7 @@
 """Validated input records. Yields use percentage points and spreads use basis points."""
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+import json
 from math import isfinite
 
 
@@ -70,6 +71,34 @@ def day(value, field):
         except ValueError:
             pass
     raise InputError(f"{field} 必须为 YYYY-MM-DD 日期")
+
+
+def beijing_today():
+    return datetime.now(timezone(timedelta(hours=8))).date()
+
+
+def load_json(text):
+    def unique_pairs(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise InputError("JSON 包含重复字段")
+        return result
+
+    def reject_constant(_):
+        raise InputError("JSON 不支持非有限数值")
+
+    def finite_float(value):
+        result = float(value)
+        if not isfinite(result):
+            reject_constant(value)
+        return result
+
+    try:
+        return json.loads(text, object_pairs_hook=unique_pairs, parse_constant=reject_constant, parse_float=finite_float)
+    except InputError:
+        raise
+    except (ValueError, TypeError, RecursionError):
+        raise InputError("JSON 格式不正确") from None
 
 
 def optional(value, field, validator=string):

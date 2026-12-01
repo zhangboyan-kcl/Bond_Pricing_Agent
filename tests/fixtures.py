@@ -22,6 +22,7 @@ def case_with_spreads(change=8):
     for date in dates + [case["as_of"]]:
         case["credit_spreads"].append({
             "date": date, "market": "interbank", "subject_rating": "AA+", "rating_basis": "subject",
+            "benchmark_series": case["benchmark_series"],
             "series": "TEST-SEGMENT", "term_years": 3, "spread_bp": 40 + (change if date == case["as_of"] else 0),
             "evidence": source("TEST ONLY", date, "constructed curve point"),
         })

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from . import PricingEngine
 from .demo import original_case
+from .schema import load_json
 
 
 def main():
@@ -13,7 +14,7 @@ def main():
     parser.add_argument("--output", type=Path, help="保存可审阅的计算明细")
     args = parser.parse_args()
     try:
-        case = json.loads(args.case.read_text(encoding="utf-8")) if args.case else original_case()
+        case = load_json(args.case.read_text(encoding="utf-8-sig")) if args.case else original_case()
         report = PricingEngine(case).run()
         result = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
         if args.output:

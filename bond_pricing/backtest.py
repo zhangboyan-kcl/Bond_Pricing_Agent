@@ -1,12 +1,14 @@
 """Evaluate previously generated estimates with explicitly supplied issuance outcomes."""
 from math import fsum, sqrt
 
-from .schema import DATA_TYPES, Evidence, InputError, array, day, mapping, number, string, yield_difference_bp
+from .schema import DATA_TYPES, Evidence, InputError, array, beijing_today, day, mapping, number, string, yield_difference_bp
 
 
 def validate_outcomes(rows, evaluation_date, data_type):
     data_type = string(data_type, "data_type", DATA_TYPES)
     cutoff = day(evaluation_date, "evaluation_date")
+    if data_type == "real" and cutoff > beijing_today():
+        raise InputError("真实验证日期晚于当前北京时间日期")
     results = []
     ids = set()
     for raw in array(rows, "outcomes"):

@@ -1,10 +1,12 @@
 import json
+from datetime import date
 import math
 import os
 import subprocess
 import sys
 import unittest
 from copy import deepcopy
+from unittest.mock import patch
 
 from bond_pricing import Config, InputError, PricingEngine
 from bond_pricing.backtest import validate_outcomes
@@ -225,7 +227,8 @@ class RiskAndPriceTests(unittest.TestCase):
         scenario = engine.sensitivity(-15)
         self.assertAlmostEqual(scenario["scenario_yield_pct"], engine.pricing["fair_yield_pct"] - .15)
 
-    def test_reliable_real_adjustment_requires_approval(self):
+    @patch("bond_pricing.engine.beijing_today", return_value=date(2026, 11, 30))
+    def test_reliable_real_adjustment_requires_approval(self, _clock):
         case = mark_real_for_validation(case_with_spreads(8))
         result = PricingEngine(case).pricing
         self.assertEqual(result["credit_adjustment"]["status"], "unapproved")
@@ -234,7 +237,8 @@ class RiskAndPriceTests(unittest.TestCase):
         self.assertIsNotNone(PricingEngine(case).pricing["fair_yield_pct"])
         self.assertEqual(PricingEngine(case).subscription["status"], "pending_review")
 
-    def test_unapproved_terms_difference_stays_pending(self):
+    @patch("bond_pricing.engine.beijing_today", return_value=date(2026, 11, 30))
+    def test_unapproved_terms_difference_stays_pending(self, _clock):
         case = mark_real_for_validation(case_with_spreads())
         case["credit_adjustment"]["approval"] = approval_record(case)
         case["target"]["enhancements"] = [{

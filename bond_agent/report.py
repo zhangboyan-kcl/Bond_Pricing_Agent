@@ -1,7 +1,8 @@
 """Render tool results directly, checking cross-tool numerical consistency."""
 from math import fsum, isclose
 
-from bond_pricing.schema import bp_to_pct
+from bond_pricing.comparables import market_aligned_deviation
+from bond_pricing.schema import bp_to_pct, yield_difference_bp
 
 FOCUS = {
     "evidence": "证据。核对所列日期、报告期和来源。",
@@ -16,25 +17,62 @@ MISSING = {
 }
 
 
-def check_pricing(outputs):
+def check_pricing(outputs, events):
     price = outputs.get("issue_pricing")
-    if not price or price["fair_yield_pct"] is None:
+    if not price:
         return
+    subscription = outputs.get("subscription_review")
+    if price["fair_yield_pct"] is None:
+        if subscription and (
+            subscription["model_yield_pct"] is not None or subscription["reference_min_yield_pct"] is not None
+            or subscription["status"] != "pending_review"
+        ):
+            raise ValueError("缺少有效估值时申购结论不一致")
+        return
+
+    price_call = next((i for i in range(len(events) - 1, -1, -1)
+                       if events[i]["tool"] == "issue_pricing" and events[i]["status"] == "ok"), None)
+    if price_call is None:
+        raise ValueError("缺少定价工具记录")
+    target = events[price_call]["arguments"]
+    quote = next((e["result"] for e in reversed(events[:price_call]) if e["tool"] == "benchmark_curve"
+                  and e["status"] == "ok" and e["arguments"] == target), None)
+    if quote is None or any(quote[key] != price["benchmark"][key] for key in ("date", "term_years", "market", "series")):
+        raise ValueError("定价使用的基准口径与目标曲线工具不一致")
+
     c = price["components"]
     fair = c["benchmark_pct"] + bp_to_pct(fsum(value for key, value in c.items() if key != "benchmark_pct"))
     half = bp_to_pct(price["range_multiplier"] * price["weighted_stddev_bp"])
+    comparable, market = outputs["comparable_bonds"], outputs["market_change"]
     pairs = [
         (fair, price["fair_yield_pct"]),
-        (fair - half, price["range_pct"][0]),
-        (fair + half, price["range_pct"][1]),
-        (outputs["comparable_bonds"]["weighted_spread_bp"], c["comparable_spread_bp"]),
+        (comparable["weighted_spread_bp"], c["comparable_spread_bp"]),
+        (market_aligned_deviation(comparable, market), price["weighted_stddev_bp"]),
+        (quote["yield_pct"], c["benchmark_pct"]),
         (price["benchmark"]["yield_pct"], c["benchmark_pct"]),
-        (outputs["market_change"]["bp"], c["market_adjustment_bp"]),
+        (market["bp"], c["market_adjustment_bp"]),
+        (price["credit_adjustment"]["bp"], c["credit_adjustment_bp"]),
         (outputs["terms_analysis"]["adjustment"]["bp"], c["terms_adjustment_bp"]),
     ]
-    if "subscription_review" in outputs:
-        pairs.append((outputs["subscription_review"]["model_yield_pct"], fair))
-    if any(left is None or right is None or not isclose(left, right, rel_tol=0, abs_tol=1e-10) for left, right in pairs):
+    pairs.extend(zip(price["range_pct"], (fair - half, fair + half), strict=True))
+    if subscription:
+        floor, inquiry = subscription["internal_floor_pct"], subscription["quote_pct"]
+        minimum = max(fair, floor) if floor is not None else fair
+        gap = yield_difference_bp(inquiry, fair) if inquiry is not None else None
+        pairs.extend(((subscription["model_yield_pct"], fair), (subscription["reference_min_yield_pct"], minimum),
+                      (subscription["quote_gap_bp"], gap)))
+    for event in events:
+        if event["tool"] == "pricing_sensitivity" and event["status"] == "ok":
+            shock = event["arguments"]["delta_bp"]
+            scenario, shift = event["result"], bp_to_pct(shock)
+            pairs.extend(((scenario["delta_bp"], shock), (scenario["base_yield_pct"], fair),
+                          (scenario["scenario_yield_pct"], fair + shift)))
+            pairs.extend(zip(scenario["scenario_range_pct"], (fair - half + shift, fair + half + shift), strict=True))
+    if any(
+        not (left is None and right is None)
+        and (left is None or right is None or not isclose(left, right, rel_tol=0, abs_tol=1e-10))
+        for left, right in pairs
+    ):
         raise ValueError("定价工具结果一致性校验失败")
 
 
@@ -120,7 +158,7 @@ def report(outcome):
         sections.append(f'- 合理发行利率 {fmt(price["fair_yield_pct"], "%")}')
         if price["range_pct"] is not None:
             sections.append(f'- {price["range_kind"]} {" – ".join(fmt(value, "%") for value in price["range_pct"])}')
-            sections.append(f'- 加权发行利差标准差 {fmt(price["weighted_stddev_bp"], " BP")}，区间乘数 {fmt(price["range_multiplier"], places=2)}')
+            sections.append(f'- 市场对齐后加权利差标准差 {fmt(price["weighted_stddev_bp"], " BP")}，区间乘数 {fmt(price["range_multiplier"], places=2)}')
         for note in price["review"]:
             sections.append(f"- {esc(note)}")
     if sensitivity := [e["result"] for e in outcome["events"] if e["tool"] == "pricing_sensitivity" and e["status"] == "ok"]:

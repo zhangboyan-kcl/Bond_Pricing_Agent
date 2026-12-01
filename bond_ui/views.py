@@ -162,7 +162,7 @@ def pricing_page(engine):
         "market_adjustment_bp": "市场变动（BP）", "credit_adjustment_bp": "信用差异（BP）", "terms_adjustment_bp": "条款差异（BP）",
     }
     table([{"成分": labels[key], "原值": value} for key, value in priced["components"].items()])
-    st.caption(f'加权利差标准差 {fmt(priced["weighted_stddev_bp"], " BP", 8)} · 区间乘数 {priced["range_multiplier"]:g}')
+    st.caption(f'市场对齐后加权利差标准差 {fmt(priced["weighted_stddev_bp"], " BP", 8)} · 区间乘数 {priced["range_multiplier"]:g}')
     for item in priced["review"]:
         st.warning(item)
     st.subheader("基准曲线与插值")

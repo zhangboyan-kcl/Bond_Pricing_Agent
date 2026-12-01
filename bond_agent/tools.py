@@ -3,10 +3,10 @@ from dataclasses import dataclass
 import json
 
 from bond_pricing.backtest import validate_outcomes
-from bond_pricing.schema import InputError, integer, mapping, number, string
+from bond_pricing.schema import InputError, integer, load_json, mapping, number, string
 
 from .events import event, redact
-from .knowledge import KnowledgeBase, load_json
+from .knowledge import KnowledgeBase
 
 BOND_ID = {"type": "string", "description": "所选案例的目标债券编号"}
 ISSUER = {"type": "string", "description": "本地案例中已知的发行主体名称"}
