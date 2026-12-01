@@ -9,7 +9,7 @@ from .events import redact, sources
 from .model import MockClient, ModelError, ModelTurn, TOKEN_FIELDS, environment_limit, usable_usage
 from .planner import scenario_deltas, task_for
 from .prompt import SYSTEM
-from .report import FOCUS, MISSING, check_pricing, report
+from .report import FOCUS, MISSING, check_pricing, report, verified_missing
 from .tools import Tools
 
 CALL_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
@@ -143,6 +143,10 @@ class Agent:
                 if item["tool"] in {"issue_pricing", "subscription_review", "pricing_sensitivity"}:
                     item["status"] = "quarantined"
                     item["exception_reason"] = outcome["error"]
+        interpretation = outcome["interpretation"]
+        interpretation["missing"] = verified_missing(
+            interpretation["missing"], query, self.engine.target, tools.allowed_shifts, tools.outputs, tools.events,
+        )
         if outcome["status"] == "completed":
             if not tools.outputs and not outcome["interpretation"]["missing"]:
                 outcome.update(status="review", error="未获得支持研究结论的工具结果")

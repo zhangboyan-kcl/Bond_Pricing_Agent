@@ -5,8 +5,19 @@ import re
 from bond_pricing.schema import InputError, number
 
 PRICING = ("bond_info", "benchmark_curve", "comparable_bonds", "terms_analysis", "market_change", "issue_pricing")
-SHIFTS = re.compile(r"(走宽|拓宽|扩大|收窄|缩窄|widen(?:ing)?|tighten(?:ing)?)\s*([+-]?[0-9]+(?:\.[0-9]+)?)\s*(?:BP|bps?|基点)", re.I)
+DIRECTION = r"走宽|拓宽|扩大|收窄|缩窄|widen(?:ing)?|tighten(?:ing)?"
+SHIFTS = re.compile(rf"({DIRECTION})\s*([+-]?[0-9]+(?:\.[0-9]+)?)\s*(?:bps?|基点)", re.I)
 SIGNED_SHIFT = re.compile(r"([+-][0-9]+(?:\.[0-9]+)?)\s*(?:BP|bps?|基点)", re.I)
+SCENARIO_REQUEST = re.compile(
+    rf"(?:利差|spread)\s*(?:的\s*)?(?:({DIRECTION})|(?:变动)?情景|敏感性|\bsensitivity\b)"
+    r"|(?:^|做|进行|测算|计算|给出|提供|\b(?:run|do|calculate|perform)\s+)\s*(?:额外\s*)?(?:敏感性|\bsensitivity\b)",
+    re.I,
+)
+SCENARIO_CONTINUATION = re.compile(rf"(?:[、，,]|以及|和|与|及|并|\band\b)\s*({DIRECTION})", re.I)
+SCENARIO_NEGATION = re.compile(
+    r"(?:无需|无须|不用|不必|不需要|不做|不计算|不分析|不要求|未要求|\b(?:no|without|do not|don't)\b)[^，,]{0,32}$",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -27,11 +38,15 @@ def resolve_entity(query, values, default, field):
     raise InputError(f"本地无法定位{field}，请明确数据中的名称或输入「分析目标{field}{noun}」")
 
 
+def is_tightening(direction):
+    return direction.casefold().startswith("tighten") or direction in {"收窄", "缩窄"}
+
+
 def scenario_deltas(query):
     shifts = []
     for direction, amount in SHIFTS.findall(query):
         signed = float(amount)
-        tightening = direction.casefold().startswith("tighten") or direction in {"收窄", "缩窄"}
+        tightening = is_tightening(direction)
         if signed < 0 and not tightening or amount.startswith("+") and tightening:
             raise InputError("利差方向与 BP 符号不一致")
         shifts.append(-abs(signed) if tightening else abs(signed))
@@ -40,6 +55,22 @@ def scenario_deltas(query):
     if len(shifts) > 4:
         raise InputError("每次最多比较四个利差情景")
     return [number(value, "delta_bp", -1000, 1000) for value in shifts]
+
+
+def scenario_delta_missing(query, shifts):
+    for clause in re.split(r"[。；;！？!?\n]", query):
+        for request in SCENARIO_REQUEST.finditer(clause):
+            if SCENARIO_NEGATION.search(clause[:request.end()]):
+                continue
+            if not shifts:
+                return True
+            directions = [request.group(1), *SCENARIO_CONTINUATION.findall(clause[request.end():])]
+            if any(
+                direction and not any(delta == 0 or (delta < 0) == is_tightening(direction) for delta in shifts)
+                for direction in directions
+            ):
+                return True
+    return False
 
 
 def task_for(query, engine):

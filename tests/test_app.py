@@ -47,6 +47,18 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(self.metrics()["定价可比样本"], "3 只")
         self.assertEqual(self.metrics()["发行规模缺失"], "5 只")
 
+    def test_altair_serializes_industry_and_benchmark_charts(self):
+        import json
+
+        for page, count in (("行业发行分析", 4), ("信用债发行定价", 1)):
+            with self.subTest(page=page):
+                self.page(page)
+                charts = self.at.get("arrow_vega_lite_chart")
+                self.assertEqual(len(charts), count)
+                for chart in charts:
+                    spec = json.loads(chart.proto.spec)
+                    self.assertTrue("encoding" in spec or "layer" in spec)
+
     def test_pricing_and_signed_sensitivity(self):
         self.page("信用债发行定价")
         self.assertEqual(self.metrics()["合理发行利率"], f'{self.engine.pricing["fair_yield_pct"]:.8f}%')

@@ -4,6 +4,8 @@ from math import fsum, isclose
 from bond_pricing.comparables import market_aligned_deviation
 from bond_pricing.schema import bp_to_pct, yield_difference_bp
 
+from .planner import scenario_delta_missing
+
 FOCUS = {
     "evidence": "证据。核对所列日期、报告期和来源。",
     "market": "市场。所列信用利差变动与基准变动分别计算。",
@@ -15,6 +17,68 @@ MISSING = {
     "delta_bp": "请提供利差情景的变动幅度（BP）。",
     "source": "请补充估值日可用的来源与审批资料。",
 }
+
+
+def unresolved_scope(query, target, events):
+    known = {field: {getattr(target, field).casefold()} for field in ("bond_id", "issuer", "industry")}
+    for event in events:
+        for field, values in known.items():
+            if isinstance(value := event["result"].get(field), str):
+                values.add(value.casefold())
+
+    task = query.casefold()
+    unrecognized = {}
+    for field, values in known.items():
+        remaining = task
+        for name in sorted(values, key=len, reverse=True):
+            remaining = remaining.replace(name, "")
+        unrecognized[field] = remaining
+
+    for event in events:
+        arguments = event["arguments"]
+        if event["result"].get("error", {}).get("type") != "invalid_input" or not isinstance(arguments, dict):
+            continue
+        # A model-invented argument cannot make the user's requested scope ambiguous.
+        for field, remaining in unrecognized.items():
+            if isinstance(value := arguments.get(field), str) and value.strip() and value.strip().casefold() in remaining:
+                return True
+    return False
+
+
+def has_source_gap(outputs):
+    if any(result.get("missing") or result.get("missing_metrics") for result in outputs.values()):
+        return True
+    if (selection := outputs.get("comparable_bonds")) and not selection["eligible"]:
+        return True
+    if (industry := outputs.get("industry_issuance")) and (
+        not industry["count"] or industry["issue_amount_missing_count"]
+    ):
+        return True
+    if (terms := outputs.get("terms_analysis")) and terms["adjustment"]["bp"] is None:
+        return True
+    if (pricing := outputs.get("issue_pricing")) and (
+        pricing["benchmark"] is None or any(
+            pricing[key]["status"] in {"missing", "unapproved", "scenario"}
+            for key in ("credit_adjustment", "terms_adjustment", "market")
+        )
+    ):
+        return True
+    if (subscription := outputs.get("subscription_review")) and (
+        not all(subscription["reviews"].values()) or not subscription["quote_evidence"]
+    ):
+        return True
+    if (search := outputs.get("search_knowledge")) and not search["hits"]:
+        return True
+    return False
+
+
+def verified_missing(proposed, query, target, shifts, outputs, events):
+    verified = {
+        "scope": "scope" in proposed and unresolved_scope(query, target, events),
+        "delta_bp": "delta_bp" in proposed and scenario_delta_missing(query, shifts),
+        "source": "source" in proposed and has_source_gap(outputs),
+    }
+    return [label for label in proposed if verified[label]]
 
 
 def check_pricing(outputs, events):

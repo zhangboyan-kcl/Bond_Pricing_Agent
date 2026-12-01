@@ -197,6 +197,75 @@ class ModelLoopTests(unittest.TestCase):
         self.assertEqual(result["status"], "partial")
 
 
+class MissingReportTests(unittest.TestCase):
+    def setUp(self):
+        case = original_case()
+        case["target"]["bond_id"] = "BOND-2026-ACCEPTANCE"
+        self.engine = PricingEngine(case)
+        self.bond = {"bond_id": self.engine.target.bond_id}
+        self.lookup = call("bond", "bond_info", self.bond)
+
+    def run_model(self, query, missing, *calls):
+        final_turn = ModelTurn({
+            "role": "assistant", "content": json.dumps({"focus": ["evidence"], "missing": missing}),
+        })
+        return Agent(self.engine).run(query, mode="mock", client=MockClient((response(*calls), final_turn)))
+
+    def test_full_report_filters_scope_and_delta_but_preserves_evidence_and_review(self):
+        query = f"为 {self.engine.target.bond_id} 进行完整打新分析及偿债压力测试"
+        calls = [call(f"tool-{i}", name, params) for i, (name, params) in enumerate(task_for(query, self.engine).calls)]
+        result = self.run_model(query, ["scope", "delta_bp", "source"], *calls)
+        self.assertEqual(result["interpretation"]["missing"], ["source"])
+        self.assertEqual(result["outputs"]["issue_pricing"], self.engine.pricing)
+        self.assertEqual(result["outputs"]["subscription_review"]["status"], "pending_review")
+        self.assertEqual(result["status"], "review")
+        self.assertIn("请补充估值日可用的来源与审批资料", result["report_md"])
+        self.assertIn("待完成主体信用及内部准入审批", result["report_md"])
+        self.assertNotIn("请确认目标债券", result["report_md"])
+        self.assertNotIn("请提供利差情景", result["report_md"])
+
+    def test_successful_scope_without_evidence_gap_does_not_require_review(self):
+        result = self.run_model("查询所选债券信息", ["scope", "source"], self.lookup)
+        self.assertEqual(result["interpretation"]["missing"], [])
+        self.assertEqual(result["status"], "completed")
+
+    def test_scope_gap_requires_rejected_scope_that_was_requested(self):
+        rejected = call("unknown", "bond_info", {"bond_id": "UNKNOWN-MTN"})
+        for query, expected in (
+            ("请查询 UNKNOWN-MTN 的债券信息", ["scope"]),
+            (f"请查询 {self.engine.target.bond_id} 的债券信息", []),
+        ):
+            with self.subTest(query=query):
+                result = self.run_model(query, ["scope"], rejected)
+                self.assertEqual(result["interpretation"]["missing"], expected)
+                self.assertEqual(result["events"][0]["status"], "error")
+
+    def test_successful_lookup_resolves_another_requested_issuer(self):
+        issuer = "另一测试发行主体"
+        case = original_case()
+        case["financials"].append({**case["financials"][0], "issuer": issuer})
+        self.engine = PricingEngine(case)
+        rejected = call("wrong", "issuer_credit", {"issuer": issuer, "extra": 1})
+        corrected = call("correct", "issuer_credit", {"issuer": issuer})
+        result = self.run_model(f"分析{issuer}信用资质", ["scope"], rejected, corrected)
+        self.assertEqual(result["interpretation"]["missing"], [])
+        self.assertEqual(result["outputs"]["issuer_credit"]["issuer"], issuer)
+
+    def test_delta_gap_requires_a_spread_scenario_with_incomplete_input(self):
+        for query, expected in (
+            ("仅执行内置偿债压力测试", []),
+            ("仅分析经营现金流敏感性", []),
+            ("进行偿债压力测试，无需额外信用利差敏感性分析", []),
+            ("请测算信用利差收窄的影响", ["delta_bp"]),
+            ("请测算信用利差走宽 10 BP、收窄的影响", ["delta_bp"]),
+            ("请测算信用利差走宽 10 BP、收窄 5 BP", []),
+            ("做利差敏感性分析，情景为 +10 BP 和 -5 BP", []),
+        ):
+            with self.subTest(query=query):
+                result = self.run_model(query, ["delta_bp"], self.lookup)
+                self.assertEqual(result["interpretation"]["missing"], expected)
+
+
 class KnowledgeAndReportTests(unittest.TestCase):
     def setUp(self):
         self.engine = PricingEngine(original_case())

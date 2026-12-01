@@ -37,11 +37,18 @@ python -m bond_agent --mode mock --task "分析模拟科技制造公司偿债能
 
 ## Streamlit 应用
 
-安装 `requirements.txt` 后运行 `python -m streamlit run app.py --server.address 127.0.0.1`。支持目标券切换、本地资料导入、离线与 Mock 演示、真实模式、工具明细与报告导出。详细启动、API 和本地部署说明见 [使用手册](docs/系统使用说明.md)。
+在 Linux 或 Codex Cloud 的项目根目录运行以下命令。启动和测试均直接使用项目虚拟环境的解释器。
+
+```bash
+bash scripts/setup_environment.sh
+.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+支持目标券切换、本地资料导入、离线与 Mock 演示、真实模式、工具明细与报告导出。详细启动、API 和本地部署说明见 [使用手册](docs/系统使用说明.md)。
 
 
 ## OpenAI / DeepSeek
 
 默认 DeepSeek `deepseek-flash`，可从页面或 `BOND_MODEL_PROVIDER` 切换 OpenAI。环境变量参考 `.env.example`。先运行离线或 Mock 演示即可核验财务结果。真实模式需服务端凭证和显式运行。独立的真实连接和多轮工具脚本见 [模型服务配置](docs/模型服务配置.md)。
 
-重建版的实际验收结果和与历史版本的差异见 [重建记录](docs/重建记录.md)。
+真实 DeepSeek 联调、报告修正和用量统计见 [真实联调验收](docs/真实联调验收.md)。重建版的测试结果和与历史版本的差异见 [重建记录](docs/重建记录.md)。
