@@ -30,3 +30,7 @@ python -m bond_agent --mode mock --task "分析模拟科技制造公司偿债能
 ```
 
 [技术架构与运行模式](docs/Agent技术架构.md) · [工具接口和业务流程](docs/工具调用流程.md)
+
+## Streamlit 应用
+
+安装 `requirements.txt` 后运行 `python -m streamlit run app.py --server.address 127.0.0.1`。支持目标券切换、本地资料导入、离线与 Mock 演示、真实模式、工具明细与报告导出。详细启动、API 和本地部署说明见 [使用手册](docs/系统使用说明.md)。

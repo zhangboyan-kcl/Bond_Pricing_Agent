@@ -1,0 +1,174 @@
+"""Streamlit entry point for institutional primary bond pricing research."""
+import hashlib
+import json
+import os
+
+import streamlit as st
+
+from bond_agent import Agent
+from bond_agent.knowledge import CSV_SECTIONS, KnowledgeBase, add_csv_rows, import_case
+from bond_agent.model import ModelError, OpenAIClient
+from bond_pricing import InputError, PricingEngine
+from bond_pricing.demo import original_case
+from bond_ui.views import STATUS, credit_page, industry_page, pricing_page, subscription_page, verification_page
+
+AGENT_PAGE = "AI Agent 智能研究"
+PAGES = {
+    AGENT_PAGE: None, "行业发行分析": industry_page, "主体信用资质分析": credit_page,
+    "信用债发行定价": pricing_page, "打新申购分析": subscription_page, "模型验证与项目说明": verification_page,
+}
+MODES = {
+    "offline": "离线金融工作流演示", "llm": "真实 LLM Agent", "mock": "Mock 自动化测试响应",
+}
+CSS = """
+<style>
+.block-container { max-width: 1220px; padding-top: 2.4rem; padding-bottom: 3rem; }
+[data-testid="stSidebar"] { border-right: 1px solid #d1dce7; }
+[data-testid="stMetric"] {
+    background-color: white; border: 1px solid #dce5ef;
+    border-radius: 9px; padding: 0.7rem 0.9rem;
+}
+h1 { letter-spacing: -0.025em; }
+</style>
+"""
+
+
+def serialized(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2)
+
+
+def describe_case(engine):
+    label = "模拟案例" if engine.data_type == "simulated" else "用户提供的真实资料"
+    return f"{engine.target.bond_id} · {engine.target.issuer} · {label}"
+
+
+def select_case():
+    cases = [PricingEngine(original_case())]
+    with st.sidebar.expander("导入本地案例与结构化数据"):
+        uploads = st.file_uploader("案例 JSON", type=["json"], accept_multiple_files=True, key="case_upload")
+        if len(uploads) > 10:
+            raise InputError("最多同时加载十个自备案例")
+        for item in uploads:
+            try:
+                cases.append(PricingEngine(import_case(item.getvalue())))
+            except InputError as error:
+                st.error(f"{item.name}：{error}")
+        section = st.selectbox("CSV 追加表", CSV_SECTIONS, key="csv_section")
+        extra = st.file_uploader("结构化记录 CSV", type=["csv"], key="case_csv")
+        st.caption("CSV 追加到下方所选案例。来源、日期及计量口径随记录提供。")
+    selected = st.sidebar.selectbox(
+        "目标债券", list(range(len(cases))), format_func=lambda k: describe_case(cases[k]), key="selected_bond",
+    )
+    engine = cases[selected]
+    if extra is not None:
+        engine = PricingEngine(add_csv_rows(engine.case, section, extra.getvalue()))
+    return engine
+
+
+def collect_documents():
+    documents = []
+    with st.expander("上传研究材料"):
+        uploads = st.file_uploader("发行材料、评级报告或财报", type=["txt", "md", "docx", "pdf"],
+                                   accept_multiple_files=True, key="research_uploads")
+        if len(uploads) > 6:
+            raise InputError("每次最多上传六份研究材料")
+        for index, item in enumerate(uploads):
+            st.write(item.name)
+            date_area, period_area = st.columns(2)
+            release = date_area.text_input("发布日期（YYYY-MM-DD）", key=f"release_{index}_{item.name}")
+            period = period_area.text_input("报告期末（可选）", key=f"period_{index}_{item.name}")
+            documents.append((item, release, period))
+        if uploads:
+            st.caption("未填写发布日期的材料无法用于估值日检索。")
+    return documents
+
+
+def show_agent_result(result):
+    st.subheader(STATUS[result["status"]])
+    if result["error"]:
+        st.error(result["error"])
+    a, b, c, d = st.columns(4)
+    a.metric("已执行工具", len(result["events"]))
+    b.metric("模型交互轮数", result["model_turns"])
+    c.metric("实际 API 请求", result["api_requests"])
+    d.metric("已报告 Tokens", result["usage"]["total_tokens"] if result["usage"]["total_tokens"] is not None else "—")
+    st.caption(MODES[result["mode"]] + (f' · {result["provider"]} · {result["model"]}' if result["provider"] else ""))
+    with st.expander("工具执行记录", expanded=True):
+        if not result["events"]:
+            st.caption("本次运行没有工具调用。")
+        for idx, event in enumerate(result["events"], 1):
+            with st.expander(f'{idx}. {event["tool"]} · {STATUS[event["status"]]}'):
+                st.caption(event["timestamp_utc"])
+                st.write("输入参数")
+                st.json(event["arguments"], expanded=False)
+                st.write("输出与数据来源")
+                st.json({"result": event["result"], "sources": event["sources"]}, expanded=False)
+                if event["exception_reason"]:
+                    st.warning(event["exception_reason"])
+                if event["human_review"]:
+                    st.write(event["human_review"])
+    st.markdown(result["report_md"])
+    left, right = st.columns(2)
+    left.download_button("导出报告 Markdown", result["report_md"], file_name="bond-research.md", mime="text/markdown",
+                         key="report_download", on_click="ignore")
+    right.download_button("导出计算与执行明细 JSON", serialized(result), file_name="bond-research.json",
+                          mime="application/json", key="details_download", on_click="ignore")
+
+
+def agent_page(engine):
+    mode = st.selectbox("Agent 运行模式", list(MODES), format_func=MODES.get, key="mode")
+    configured = bool(os.environ.get("OPENAI_API_KEY", "").strip())
+    can_run = True
+    if mode == "llm":
+        st.caption("OpenAI · " + ("服务端凭证已配置，尚未验证连接" if configured else "服务端未配置凭证"))
+        can_run = configured and st.checkbox("同意将本次任务及必要工具结果发送至所选服务", key="llm_consent")
+    else:
+        st.caption("仅执行本地工具，模型 API 请求为 0。")
+    task = st.text_area("研究任务", value="执行完整科创债打新分析", max_chars=1000, key="task")
+    documents = collect_documents()
+    digest = hashlib.sha256()
+    digest.update(serialized(engine.case).encode("utf-8"))
+    digest.update(serialized([mode, task, [(i.name, date, period) for i, date, period in documents]]).encode("utf-8"))
+    for item, _, _ in documents:
+        digest.update(item.getvalue())
+    signature = digest.hexdigest()
+    if st.button("运行分析", type="primary", disabled=not can_run, key="run_agent"):
+        try:
+            library = KnowledgeBase.for_case(engine)
+            for item, release, period in documents:
+                library.add_document(item.name, item.getvalue(), {
+                    "source": item.name, "published_on": release, "period_end": period or None,
+                    "position": "用户上传材料", "data_type": engine.data_type,
+                })
+            client = OpenAIClient.from_env() if mode == "llm" else None
+            with st.spinner("正在执行任务"):
+                result = Agent(engine, library).run(task, mode=mode, client=client)
+            st.session_state["analysis"] = (signature, result)
+        except (InputError, ModelError) as error:
+            st.session_state.pop("analysis", None)
+            st.error(str(error))
+    last = st.session_state.get("analysis")
+    if last is not None and last[0] == signature:
+        show_agent_result(last[1])
+
+
+def main():
+    st.set_page_config(page_title="科创债一级市场定价", page_icon="📊", layout="wide")
+    st.markdown(CSS, unsafe_allow_html=True)
+    st.sidebar.title("科创债定价研究")
+    page = st.sidebar.radio("功能页面", list(PAGES), key="page")
+    st.title(page)
+    try:
+        engine = select_case()
+        bond = engine.target
+        st.caption(f"{describe_case(engine)} · 估值日 {engine.as_of.isoformat()} · {bond.market} / {bond.bond_type}")
+        if engine.data_type == "simulated":
+            st.info("当前案例使用模拟数据。")
+        view = PAGES[page] or agent_page
+        view(engine)
+    except InputError as error:
+        st.error(f"输入待核对：{error}")
+
+
+if __name__ == "__main__":
+    main()
