@@ -91,8 +91,35 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(self.metrics()["实际 API 请求"], "0")
 
     def test_unconfigured_llm_mode_never_runs_offline(self):
-        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "", "DEEPSEEK_API_KEY": ""}):
             self.at.selectbox(key="mode").set_value("llm").run()
             self.assertTrue(self.at.button(key="run_agent").proto.disabled)
             self.assertTrue(any("服务端未配置凭证" in x.value for x in self.at.caption))
         self.assertFalse(self.at.get("download_button"))
+
+    def test_server_provider_selector_does_not_call_or_show_key(self):
+        with patch.dict(os.environ, {
+            "BOND_MODEL_PROVIDER": "deepseek", "DEEPSEEK_API_KEY": "unit-test-credential",
+            "OPENAI_API_KEY": "", "DEEPSEEK_MODEL": "deepseek-flash",
+        }, clear=True), patch("bond_agent.model.build_opener") as opener:
+            self.at.selectbox(key="mode").set_value("llm").run()
+            self.assertEqual(self.at.selectbox(key="provider").value, "deepseek")
+            self.assertTrue(self.at.button(key="run_agent").proto.disabled)
+            self.assertTrue(any("deepseek-flash" in c.value for c in self.at.caption))
+            self.assertFalse(any("unit-test-credential" in c.value for c in self.at.caption))
+            self.at.selectbox(key="provider").set_value("openai").run()
+            self.assertTrue(any("OPENAI_API_KEY" in c.value for c in self.at.caption))
+            opener.return_value.open.assert_not_called()
+
+    def test_connected_path_shows_api_counters_and_tokens_from_stub(self):
+        from tests.test_providers import StubOpener, wire
+        # The server-side LLM transport is intercepted. This test performs no HTTP request.
+        stub = StubOpener(wire())
+        with patch.dict(os.environ, {"BOND_MODEL_PROVIDER": "deepseek", "DEEPSEEK_API_KEY": "unit-test-credential"}, clear=True):
+            with patch("bond_agent.model.build_opener", return_value=stub):
+                self.at.selectbox(key="mode").set_value("llm").run()
+                self.at.checkbox(key="llm_consent").check().run()
+                self.run_agent()
+        self.assertEqual(self.metrics()["实际 API 请求"], "1")
+        self.assertEqual(self.metrics()["已报告 Tokens"], "133")
+        self.assertTrue(any("服务已响应" in c.value for c in self.at.caption))

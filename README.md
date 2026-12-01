@@ -1,4 +1,8 @@
-# 科创债一级市场智能定价 | Codex 开发原型 V1.1
+# 科创债一级市场智能定价 AI Agent · V2.1 重建版
+
+项目按可恢复附件和业务验收要求分阶段重建。历史源码和原测试套件未能恢复。
+
+## 原始附件 README · Codex 开发原型 V1.1
 
 1. 解压项目，将文件夹及业务说明文档添加至 Codex；先要求读取 `AGENTS.md`、检查原有代码并运行 `python pricing.py`。
 2. `AGENTS.md` 包含业务SOP及待开发任务；`target.json`、`comparables.csv` 为模拟数据；`pricing.py` 为原始离线测算工具；`demo_result.json` 为示例运行结果。
@@ -34,3 +38,10 @@ python -m bond_agent --mode mock --task "分析模拟科技制造公司偿债能
 ## Streamlit 应用
 
 安装 `requirements.txt` 后运行 `python -m streamlit run app.py --server.address 127.0.0.1`。支持目标券切换、本地资料导入、离线与 Mock 演示、真实模式、工具明细与报告导出。详细启动、API 和本地部署说明见 [使用手册](docs/系统使用说明.md)。
+
+
+## OpenAI / DeepSeek
+
+默认 DeepSeek `deepseek-flash`，可从页面或 `BOND_MODEL_PROVIDER` 切换 OpenAI。环境变量参考 `.env.example`。先运行离线或 Mock 演示即可核验财务结果。真实模式需服务端凭证和显式运行。独立的真实连接和多轮工具脚本见 [模型服务配置](docs/模型服务配置.md)。
+
+重建版的实际验收结果和与历史版本的差异见 [重建记录](docs/重建记录.md)。

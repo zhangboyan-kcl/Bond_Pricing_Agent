@@ -7,7 +7,7 @@ from bond_pricing.schema import InputError, integer, string
 
 from .events import redact, sources
 from .knowledge import load_json
-from .model import MockClient, ModelError, ModelTurn
+from .model import MockClient, ModelError, ModelTurn, TOKEN_FIELDS, environment_limit, usable_usage
 from .planner import scenario_deltas, task_for
 from .prompt import SYSTEM
 from .report import FOCUS, MISSING, check_pricing, report
@@ -15,7 +15,6 @@ from .tools import Tools
 
 CALL_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 FUNCTION_NAME = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
-TOKEN_FIELDS = ("prompt_tokens", "completion_tokens", "total_tokens")
 
 
 @dataclass(frozen=True)
@@ -27,9 +26,13 @@ class Limits:
         integer(self.max_rounds, "max_rounds", 1, 30)
         integer(self.max_tools, "max_tools", 1, 60)
 
+    @classmethod
+    def from_env(cls):
+        return cls(environment_limit("BOND_LLM_MAX_ROUNDS", 10), environment_limit("BOND_LLM_MAX_TOOLS", 24))
+
 
 def usage_update(usage, reported):
-    if not isinstance(reported, dict) or any(type(reported.get(k)) is not int or reported[k] < 0 for k in TOKEN_FIELDS):
+    if not usable_usage(reported):
         usage["unreported_rounds"] += 1
         return
     usage["reported_rounds"] += 1
@@ -98,6 +101,7 @@ class Agent:
             "mode": mode, "provider": None, "model": None, "task": query, "data_type": self.engine.data_type,
             "bond_id": self.engine.target.bond_id, "as_of": self.engine.as_of.isoformat(), "intent": None,
             "status": "completed", "error": None, "model_turns": 0, "api_requests": 0,
+            "http_responses": 0, "http_successes": 0,
             "usage": {**dict.fromkeys(TOKEN_FIELDS), "reported_rounds": 0, "unreported_rounds": 0},
             "interpretation": {"focus": [], "missing": []},
         }
@@ -119,12 +123,14 @@ class Agent:
                 if client is None or client.mode != mode:
                     raise InputError("缺少与所选模式一致的模型客户端")
                 outcome.update(provider=client.provider, model=client.model)
-                start = client.request_count
+                counters = {"api_requests": "request_count", "http_responses": "http_responses", "http_successes": "http_successes"}
+                start = {key: getattr(client, field, 0) for key, field in counters.items()}
                 try:
                     tools.allowed_shifts = scenario_deltas(query)
                     self._model_loop(query, tools, client, outcome)
                 finally:
-                    outcome["api_requests"] = client.request_count - start
+                    for key, field in counters.items():
+                        outcome[key] = getattr(client, field, 0) - start[key]
         except (InputError, ModelError) as error:
             outcome.update(error=redact(str(error)), status="partial" if tools.outputs else "failed")
         try:
@@ -163,7 +169,12 @@ class Agent:
         seen = set()
         for _ in range(self.limits.max_rounds):
             outcome["model_turns"] += 1
-            turn = client.complete(messages, tools.schemas())
+            try:
+                turn = client.complete(messages, tools.schemas())
+            except ModelError as error:
+                if error.usage is not None:
+                    usage_update(outcome["usage"], error.usage)
+                raise
             if not isinstance(turn, ModelTurn) or not isinstance(turn.message, dict) or turn.message.get("role") != "assistant":
                 raise ModelError("模型消息必须由 assistant 发起")
             usage_update(outcome["usage"], turn.usage)

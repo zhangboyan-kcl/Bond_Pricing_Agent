@@ -1,13 +1,12 @@
 """Streamlit entry point for institutional primary bond pricing research."""
 import hashlib
 import json
-import os
 
 import streamlit as st
 
-from bond_agent import Agent
+from bond_agent import Agent, Limits
 from bond_agent.knowledge import CSV_SECTIONS, KnowledgeBase, add_csv_rows, import_case
-from bond_agent.model import ModelError, OpenAIClient
+from bond_agent.model import ModelError, PROVIDERS, model_client, selected_provider
 from bond_pricing import InputError, PricingEngine
 from bond_pricing.demo import original_case
 from bond_ui.views import STATUS, credit_page, industry_page, pricing_page, subscription_page, verification_page
@@ -93,6 +92,19 @@ def show_agent_result(result):
     c.metric("实际 API 请求", result["api_requests"])
     d.metric("已报告 Tokens", result["usage"]["total_tokens"] if result["usage"]["total_tokens"] is not None else "—")
     st.caption(MODES[result["mode"]] + (f' · {result["provider"]} · {result["model"]}' if result["provider"] else ""))
+    if result["mode"] == "llm":
+        usage = result["usage"]
+        summary = "未发起请求"
+        if result["http_successes"]:
+            summary = "服务已响应"
+        elif result["http_responses"]:
+            summary = "服务返回错误"
+        elif result["api_requests"]:
+            summary = "未收到 HTTP 响应"
+        st.caption(f'连接状态 {summary} · HTTP 响应 {result["http_responses"]} 次（包含错误）')
+        inp = usage["prompt_tokens"] if usage["prompt_tokens"] is not None else "—"
+        out = usage["completion_tokens"] if usage["completion_tokens"] is not None else "—"
+        st.caption(f'已报告输入 {inp} / 输出 {out} Tokens · {usage["reported_rounds"]} 轮有统计 · {usage["unreported_rounds"]} 轮无统计')
     with st.expander("工具执行记录", expanded=True):
         if not result["events"]:
             st.caption("本次运行没有工具调用。")
@@ -117,18 +129,33 @@ def show_agent_result(result):
 
 def agent_page(engine):
     mode = st.selectbox("Agent 运行模式", list(MODES), format_func=MODES.get, key="mode")
-    configured = bool(os.environ.get("OPENAI_API_KEY", "").strip())
+    client = None
+    provider = None
     can_run = True
     if mode == "llm":
-        st.caption("OpenAI · " + ("服务端凭证已配置，尚未验证连接" if configured else "服务端未配置凭证"))
-        can_run = configured and st.checkbox("同意将本次任务及必要工具结果发送至所选服务", key="llm_consent")
+        try:
+            default = selected_provider()
+        except ModelError:
+            default = "deepseek"
+            st.warning("供应商环境配置无效，可在下方明确选择。")
+        choices = list(PROVIDERS)
+        provider = st.selectbox("模型供应商", choices, index=choices.index(default),
+                                format_func=lambda name: PROVIDERS[name].label, key="provider")
+        try:
+            client = model_client(provider)
+        except ModelError as error:
+            st.caption(f"{PROVIDERS[provider].label} · 服务端未配置凭证或配置无效")
+            st.caption(str(error))
+        else:
+            st.caption(f"{PROVIDERS[provider].label} · {client.model} · 配置可用（本页尚未主动请求）")
+        can_run = client is not None and st.checkbox("同意将本次任务及必要工具结果发送至所选服务", key="llm_consent")
     else:
         st.caption("仅执行本地工具，模型 API 请求为 0。")
     task = st.text_area("研究任务", value="执行完整科创债打新分析", max_chars=1000, key="task")
     documents = collect_documents()
     digest = hashlib.sha256()
     digest.update(serialized(engine.case).encode("utf-8"))
-    digest.update(serialized([mode, task, [(i.name, date, period) for i, date, period in documents]]).encode("utf-8"))
+    digest.update(serialized([mode, provider, client.model if client else None, task, [(i.name, date, period) for i, date, period in documents]]).encode("utf-8"))
     for item, _, _ in documents:
         digest.update(item.getvalue())
     signature = digest.hexdigest()
@@ -140,9 +167,9 @@ def agent_page(engine):
                     "source": item.name, "published_on": release, "period_end": period or None,
                     "position": "用户上传材料", "data_type": engine.data_type,
                 })
-            client = OpenAIClient.from_env() if mode == "llm" else None
+            limits = Limits.from_env() if mode == "llm" else None
             with st.spinner("正在执行任务"):
-                result = Agent(engine, library).run(task, mode=mode, client=client)
+                result = Agent(engine, library, limits).run(task, mode=mode, client=client)
             st.session_state["analysis"] = (signature, result)
         except (InputError, ModelError) as error:
             st.session_state.pop("analysis", None)
