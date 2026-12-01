@@ -5,7 +5,7 @@
 ## 账户部署
 
 1. 登录 Streamlit Community Cloud。按页面提示连接 GitHub，使用对目标仓库有管理权限的账户。此步骤由账户持有人完成。[登录入口](https://share.streamlit.io/) · [官方 GitHub 授权说明](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account)
-2. 选择 **Create app → Deploy a public app from GitHub**，填写下表。App URL 可用平台生成的地址，也可填写可用子域名，例如 `bond-pricing-agent`。[官方部署说明](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+2. 选择 **Create app → Yup, I have an app**，填写下表。App URL 可用平台生成的地址，也可填写可用子域名，例如 `bond-pricing-agent`。[官方部署说明](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 3. 在 **Advanced settings** 明确选择 Python **3.12**。首次演示保留 **Secrets** 空白，保存并点击 **Deploy**。根目录的 `requirements.txt` 安装依赖，`.streamlit/config.toml` 提供应用配置。研究文件按仓库根路径定位。[目录约定](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization)
 4. 启动后进入 **App settings → Sharing**，确认 **This app is public and searchable**。复制平台提供的实际 HTTPS 地址，按下方清单用未登录窗口验收。[公开访问设置](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app)
 
@@ -58,7 +58,7 @@ python -c 'import hashlib,secrets; t=secrets.token_urlsafe(32); print("Operator 
 
 ## 部署前实测
 
-在独立 Python 3.12.14 虚拟环境，从根目录安装部署依赖。Streamlit 1.67.0 可启动，`pip check` 和本地环境已安装依赖漏洞扫描通过。保留原有 154 项用例，加上 11 项公开配置、授权、并发、累计预算、脱敏记录和公开界面测试，共 165 项通过。Chromium 核验三案例的 18 个页面组合，以及 390 像素窄屏。冻结快照及定价代码与原提交一致，Decimal 复算逐字节对齐。此次验收沿用历史付费研究记录，并以本地及拦截执行验证付费入口。
+在独立 Python 3.12.14 虚拟环境，从根目录安装部署依赖。Streamlit 1.67.0 可启动，`pip check` 和本地环境已安装依赖漏洞扫描通过。保留原有 154 项用例，加上 11 项公开配置、授权、并发、累计预算、脱敏记录和公开界面测试，共 165 项通过。Chromium 核验三案例的 18 个页面组合，以及 390 像素窄屏。发布后从 GitHub 干净克隆复跑测试，核对了研究所需的文件均随仓库交付。冻结快照及定价代码与原提交一致，Decimal 复算逐字节对齐。此次验收沿用历史付费研究记录，并以本地及拦截执行验证付费入口。
 
 用 Python 3.12 在仓库根运行本地部署预检。
 
