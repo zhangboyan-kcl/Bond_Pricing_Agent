@@ -56,3 +56,5 @@ bash scripts/setup_environment.sh
 ## 真实科创债案例研究
 
 中创新航绿色科创债的事前数据、发行样本、财务资料和定价所需证据缺口见 [一级发行数据准备](docs/real_cases/calb-2026-mtn001/README.md)。
+
+宁德时代七期绿色科创债品种二的候选筛查、历史发行、主体信用与数据补证见 [第二阶段研究](docs/real_cases/catl-2026-mtn007b/README.md)。

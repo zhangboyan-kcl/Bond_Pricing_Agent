@@ -1,0 +1,4 @@
+scenario,historical_ocf_haircut_pct,scenario_ocf_cny_mn,fixed_historical_capex_cny_mn,cash_after_capex_cny_mn,record_kind,calculation_basis
+历史基准,0,60216.851,25072.772,35144.079,历史披露与衍生,H1实际净经营现金流及购建长期资产实际现金支付
+历史压力20%,20,48173.4808,25072.772,23100.7088,假设及衍生,将同一历史半年净经营现金流下调20%，维持历史资本付款
+历史压力40%,40,36130.1106,25072.772,11057.3386,假设及衍生,将同一历史半年净经营现金流下调40%，维持历史资本付款

@@ -1,0 +1,185 @@
+{
+  "data_type": "real",
+  "as_of": "2026-09-20",
+  "yield_unit": "pct",
+  "spread_unit": "bp",
+  "benchmark_series": "中债国债收益率曲线（到期）",
+  "credit_spread_series": null,
+  "target": {
+    "bond_id": "宁德时代新能源科技股份有限公司2026年度第七期绿色科技创新债券（品种二）",
+    "issuer": "宁德时代新能源科技股份有限公司",
+    "industry": "锂离子电池制造（动力与储能）",
+    "market": "interbank",
+    "bond_type": "MTN",
+    "issue_date": null,
+    "term_years": 5,
+    "subject_rating": "AAA",
+    "bond_rating": null,
+    "coupon_type": null,
+    "options": null,
+    "enhancements": null,
+    "is_innovation": true,
+    "issue_amount": null,
+    "amount_unit": null,
+    "evidence": {
+      "source": "https://app.dahecube.com/nweb/news/20260920/287615nfe9a210ddff.htm?artid=287615",
+      "published_on": "2026-09-20",
+      "position": "发行前报道正文，品种二、计划规模、期限与主体评级。发行文件目录见 T01",
+      "data_type": "real",
+      "period_end": null
+    }
+  },
+  "comparables": [],
+  "benchmarks": [],
+  "credit_spreads": [],
+  "financials": [
+    {
+      "issuer": "宁德时代新能源科技股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://static.cninfo.com.cn/finalpage/2026-07-25/1225441586.PDF",
+        "published_on": "2026-07-25",
+        "position": "第二节财务指标、第三节经营讨论、第八节合并报表和附注",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 1138880.789,
+        "total_liabilities": 724925.558,
+        "interest_bearing_debt": 149001.893,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": 42869.478,
+        "operating_cash_flow": 60216.851,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "中创新航科技集团股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0828/2026082803039_c.pdf",
+        "published_on": "2026-08-28",
+        "position": "印刷页2–5合并简明报表，管理层讨论及流动资金与财务资源",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 169048.383,
+        "total_liabilities": 110966.631,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": 2863.6,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "国轩高科股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225495934.PDF",
+        "published_on": "2026-08-25",
+        "position": "第二节会计数据、第八节合并资产负债表与现金流量表",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 143505.03000128,
+        "total_liabilities": 102943.22731454,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": 427.95205483,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "惠州亿纬锂能股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-20/65c64f9e-abde-4f3f-af3e-3239b8975341.PDF",
+        "published_on": "2026-08-20",
+        "position": "第二节会计数据、第三节现金流、第八节合并资产负债表",
+        "data_type": "real",
+        "period_end": "2026-06-30"
+      },
+      "figures": {
+        "total_assets": 138460.57513869,
+        "total_liabilities": 88062.33874686,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": -387.92072212,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    }
+  ],
+  "research": {
+    "status": "blocked_pending_evidence",
+    "cutoff_cst": "2026-09-20T23:59:59+08:00",
+    "case_id": "C01",
+    "comparable_window": {
+      "start": "2026-06-22",
+      "end": "2026-09-19",
+      "minimum_count": 3
+    },
+    "underwriting_window": {
+      "start": "2026-09-21",
+      "end": "2027-09-20"
+    },
+    "neutral_target_metadata": {
+      "planned_size_cny_100m": 5,
+      "planned_interest_start": "2026-09-22",
+      "book_date_basis": "研究截止按同批发行时间回溯。本快照的品种二拟发行日和精确簿记时间待事前申购原件核对",
+      "source_ids": [
+        "T01",
+        "T02",
+        "T03"
+      ]
+    },
+    "structural_candidates": [
+      "102682370",
+      "102682762",
+      "102683377"
+    ],
+    "blockers": [
+      "待取得发行前申购说明、募集说明书和法律意见书正文，以核对固定票息、无含权、无增信与债项评级。",
+      "三只历史B档通过基本属性筛查。仍缺完整条款和精确5年基准，此时没有可进入模型的完整可比券。",
+      "缺目标日及历史发行日主体AAA银行间普通MTN的同基准信用利差。",
+      "缺可核查的主体信用调整依据及所需审批。簿记区间与询价、投资准入及压力测试所需同窗口偿债证据有缺口。"
+    ],
+    "result_isolation": "本快照无目标发行结果、估值或信用/市场BP判断。不用发行后内容填充条款或风险数据。"
+  }
+}
