@@ -21,3 +21,12 @@ Python 3.11 及以上。原始案例继续复现 2.28%。重建 V2.0 的原附�
 - [金融模型说明](docs/金融模型说明.md)
 - [数据字段](docs/数据字段.md)
 - [重建记录和实际测试](docs/重建记录.md)
+
+## Agent 工具调用
+
+```bash
+python -m bond_agent --mode offline --task "完整科创债打新分析" --log logs/offline.json
+python -m bond_agent --mode mock --task "分析模拟科技制造公司偿债能力"
+```
+
+[技术架构与运行模式](docs/Agent技术架构.md) · [工具接口和业务流程](docs/工具调用流程.md)
