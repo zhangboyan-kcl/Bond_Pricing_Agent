@@ -1,4 +1,32 @@
-# 科创债一级市场智能定价 AI Agent · V2.1 重建版
+# 科创债一级发行定价与信用研究 Agent
+
+项目提供三个内置案例，覆盖事前证据、研究定价、申购复核与独立事后验证。核心定价由 Python 执行，DeepSeek 用工具证据生成研究分析。
+
+| 案例 | 研究状态 | 展示内容 |
+| --- | --- | --- |
+| 26宁德时代MTN007B | 条件性估值 | 四日官方曲线、同主体可比、行情代理、敏感性与独立发行结果验证 |
+| 26中创新航MTN001 | 暂停定价 | 未确认条款、同行财务、缺证拦截与发行结果留存 |
+| DEMO-TARGET | 模拟估值 · 完整流程 | 发行定价、三档偿债压力、询价与人工复核 |
+
+有效真实输入通过引擎定价闸门后显示“正式估值”。正式估值仍须另行通过申购和准入复核。
+
+```bash
+bash scripts/setup_environment.sh
+.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1
+.venv/bin/python -m unittest discover -v
+```
+
+侧栏切换案例和六个页面。服务器配置 `DEEPSEEK_API_KEY` 后，可选择真实 LLM 模式，默认 DeepSeek `deepseek-flash`。事前 Agent 使用专用证据集，实际发行数据在“模型验证与项目说明”页主动读取。
+
+```bash
+.venv/bin/python -m bond_agent --builtin catl --mode offline
+.venv/bin/python -m bond_agent --builtin catl --mode llm --provider deepseek --log logs/catl-preissue.json
+.venv/bin/python -m bond_pricing.verification --builtin catl
+```
+
+[宁德时代补证及定价研究](docs/real_cases/catl-2026-mtn007b/补证与定价回溯.md) · [中创新航事前研究](docs/real_cases/calb-2026-mtn001/README.md) · [系统使用说明](docs/系统使用说明.md) · [真实联调验收](docs/真实联调验收.md)
+
+## 原型与重建记录
 
 项目按可恢复附件和业务验收要求分阶段重建。历史源码和原测试套件未能恢复。
 

@@ -1,5 +1,6 @@
 """Render tool results directly, checking cross-tool numerical consistency."""
 from math import fsum, isclose
+from urllib.parse import urlsplit
 
 from bond_pricing.comparables import market_aligned_deviation
 from bond_pricing.schema import bp_to_pct, yield_difference_bp
@@ -151,14 +152,30 @@ def fmt(value, unit="", places=8):
     return "缺失" if value is None else f"{value:.{places}f}{unit}"
 
 
+def research_sources(citations, limit=3):
+    links = {}
+    for item in citations:
+        url = item["source"]
+        if urlsplit(url).scheme == "https" and url not in links:
+            links[url] = f'[证据 {len(links) + 1}](<{url}>)'
+            if len(links) >= limit:
+                break
+    return " · ".join(links.values())
+
+
 def report(outcome):
     outputs = outcome["outputs"]
     label = {"offline": "离线金融工作流演示", "mock": "Mock 自动化响应", "llm": "LLM Agent"}[outcome["mode"]]
+    category = "模拟" if outcome["data_type"] == "simulated" else "用户提供的真实资料"
+    if "case_label" in outcome:
+        category = "公开真实资料 · 历史回溯的事前证据"
     sections = [
         "# 科创债一级发行研究", "",
-        f"- 执行模式 {label}", f'- 数据类别 {"模拟" if outcome["data_type"] == "simulated" else "用户提供的真实资料"}',
+        f"- 执行模式 {label}", f"- 数据类别 {category}",
         f'- 估值日 {outcome["as_of"]}', f'- 运行状态 {outcome["status"]}',
     ]
+    if valuation := outcome.get("valuation"):
+        sections.append(f'- 估值状态 {valuation["label"]} · 正式闸门 {"已拦截" if valuation["formal_gate"] == "blocked" else "可计算"}')
 
     def part(title):
         sections.extend(("", f"## {title}", ""))
@@ -169,6 +186,16 @@ def report(outcome):
         sections.append(f"- {FOCUS[theme]}")
     for item in outcome["interpretation"]["missing"]:
         sections.append(f"- {MISSING[item]}")
+
+    if analysis := outcome["interpretation"].get("analysis"):
+        part(f'{outcome["provider"]} · {outcome["model"]} 生成的研究分析')
+        for item in analysis:
+            sections.extend((
+                f'### {item["title"]}', "",
+                f'{esc(item["text"])} {research_sources(item["sources"])}'.rstrip(), "",
+                "工具依据 " + "、".join(f"`{tool}`" for tool in item["tools"]), "",
+            ))
+        sections.append("下文数值由 Python 计算，估值与申购状态由确定性规则返回。")
 
     if bond := outputs.get("bond_info"):
         part("债券基本信息")
@@ -182,12 +209,15 @@ def report(outcome):
         sections.append(f'- {esc(industry["industry"])} · 本地样本 {industry["count"]} 只 · 规模缺失 {industry["issue_amount_missing_count"]} 只')
         for unit, value in industry["issue_amount_totals_by_unit"].items():
             sections.append(f"- 已披露规模 {fmt(value, ' ' + esc(unit), 2)}")
+        if "window_count" in industry:
+            sections.append(f'- 窗口内已知 {industry["window_count"]} 只，同主体 {industry["same_issuer_window_count"]} 只')
+            sections.append(f'- {esc(industry["sample_scope"])}')
     if comparable := outputs.get("comparable_bonds"):
         part("可比券筛选与权重")
         sections.extend(("| 债券 | 状态与原因 | 相似度 | 权重 | 发行利差 BP |", "| --- | --- | ---: | ---: | ---: |"))
         for row in comparable["entries"]:
             reason = ("入选 · " if row["selected"] else "排除 · ") + "、".join(row["reasons"])
-            sections.append(f'| {esc(row["bond_id"])} | {esc(reason)} | {fmt(row["similarity"])} | {fmt(row["weight"])} | {fmt(row["issue_spread_bp"])} |')
+            sections.append(f'| {esc(row.get("display_name", row["bond_id"]))} | {esc(reason)} | {fmt(row["similarity"])} | {fmt(row["weight"])} | {fmt(row["issue_spread_bp"])} |')
     if credit := outputs.get("issuer_credit"):
         part("主体信用及同行比较")
         labels = {
@@ -198,6 +228,17 @@ def report(outcome):
         for key, value in credit["metrics"].items():
             sections.append(f"- {labels[key]} {fmt(value, '%' if key.endswith('_pct') else ' 倍')}")
         sections.append(f'- 同行业财务记录 {len(credit["peers"])} 家')
+        if comparison := credit.get("financial_comparison"):
+            sections.extend(("", "| 主体 | 期末 | 营业收入（亿元） | 归母净利润（亿元） | 资产负债率 | 经营净现金流（亿元） |",
+                             "| --- | --- | ---: | ---: | ---: | ---: |"))
+            for row in comparison:
+                values = [
+                    (row["revenue"] or {}).get("value"), (row["net_income"] or {}).get("value"),
+                    row["operating_cash_flow"],
+                ]
+                revenue, income, ocf = (fmt(value / 100 if value is not None else None, places=2) for value in values)
+                sections.append(f'| {esc(row["issuer"])} | {row["period_end"]} | {revenue} | {income} | {fmt(row["debt_to_assets_pct"], "%", 2)} | {ocf} |')
+            sections.extend(("", esc(credit["comparison_note"])))
     if stress := outputs.get("debt_stress"):
         part("偿债压力测试")
         for scenario in stress["scenarios"]:
@@ -219,12 +260,48 @@ def report(outcome):
         }
         for key, (label, unit) in labels.items():
             sections.append(f'- {label} {fmt(price["components"][key], unit)}')
-        sections.append(f'- 合理发行利率 {fmt(price["fair_yield_pct"], "%")}')
+        if price["fair_yield_pct"] is None:
+            sections.append("- 正式估值未形成")
+        else:
+            sections.append(f'- 合理发行利率 {fmt(price["fair_yield_pct"], "%")}')
         if price["range_pct"] is not None:
             sections.append(f'- {price["range_kind"]} {" – ".join(fmt(value, "%") for value in price["range_pct"])}')
             sections.append(f'- 市场对齐后加权利差标准差 {fmt(price["weighted_stddev_bp"], " BP")}，区间乘数 {fmt(price["range_multiplier"], places=2)}')
         for note in price["review"]:
             sections.append(f"- {esc(note)}")
+    if conditional := outputs.get("conditional_pricing"):
+        part("条件性估值 · Python 复算")
+        sections.extend((
+            f'- 条件性估值中枢 {fmt(conditional["fair_yield_pct"], "%")}',
+            f'- 参考区间 {"–".join(fmt(value, "%") for value in conditional["range_pct"])}',
+            f'- 目标国债基准 {fmt(conditional["benchmark_pct"], "%")}',
+            f'- 可比加权发行利差 {fmt(conditional["weighted_issue_spread_bp"], " BP")}',
+            f'- {conditional["proxy_series"]}利差变动 {fmt(conditional["weighted_proxy_market_adjustment_bp"], " BP")}',
+            f'- 零市场调整情景 {fmt(conditional["flat_market_sensitivity_pct"], "%")}',
+        ))
+        for note in conditional["assumptions"] + conditional["limitations"]:
+            sections.append(f"- {esc(note)}")
+        sections.extend(("", "| 额外信用利差（BP） | 条件收益率 |", "| ---: | ---: |"))
+        for delta, value in conditional["credit_sensitivity_pct"].items():
+            sections.append(f"| {delta} | {fmt(value, '%')} |")
+    if status := outputs.get("valuation_status"):
+        part("确定性定价状态")
+        sections.append(f'- {status["label"]}')
+        for note in status["review_items"]:
+            sections.append(f"- {esc(note)}")
+    if context := outputs.get("research_evidence"):
+        part("信用与偿债证据")
+        for row in context["credit_context"]:
+            sections.append(f'- {esc(row["finding"])} {research_sources(row["evidence"])}')
+        for row in context.get("supplemental_credit", []):
+            value = row["value_cny_mn"]
+            display = f' {fmt(value / 100, " 亿元", 2)}' if value is not None else ""
+            sections.append(f'- {esc(row["item"])}{display} · {esc(row["scope"])}。{esc(row["review"])}')
+        if historical := context.get("historical_stress"):
+            sections.append(f'- {historical["scope"]} ' + "、".join(
+                f'{row["scenario"]} {fmt(row["cash_after_capex_cny_mn"] / 100, " 亿元", 2)}'
+                for row in historical["rows"]
+            ))
     if sensitivity := [e["result"] for e in outcome["events"] if e["tool"] == "pricing_sensitivity" and e["status"] == "ok"]:
         part("信用利差敏感性")
         for item in sensitivity:

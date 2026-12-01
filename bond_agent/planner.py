@@ -73,7 +73,7 @@ def scenario_delta_missing(query, shifts):
     return False
 
 
-def task_for(query, engine):
+def task_for(query, engine, *, research=None):
     q = query.casefold()
     target = engine.target
     bond = {"bond_id": target.bond_id}
@@ -83,14 +83,25 @@ def task_for(query, engine):
     finance = {"issuer": target.issuer}
 
     def priced():
-        return tuple((name, bond) for name in PRICING)
+        if research is not None and research.engine is None:
+            return tuple((name, bond) for name in ("bond_info", "comparable_bonds", "valuation_status"))
+        names = (*PRICING, "conditional_pricing") if research is not None else PRICING
+        return tuple((name, bond) for name in names)
 
     if any(word in q for word in ("走宽", "拓宽", "扩大", "收窄", "缩窄", "敏感性", "widen", "tighten", "sensitivity")):
         shifts = scenario_deltas(query)
         if not shifts:
             raise InputError("请明确利差变动幅度，例如「信用利差走宽 10 BP」")
+        if research is not None and research.engine is None:
+            return Task("pricing", priced())
         return Task("sensitivity", (*priced(), *(("pricing_sensitivity", {**bond, "delta_bp": val}) for val in shifts)))
     if any(word in q for word in ("完整", "全流程", "打新分析", "申购分析", "full analysis")):
+        if research is not None:
+            return Task("full", (
+                ("industry_issuance", {"industry": target.industry}), *priced(),
+                ("issuer_credit", finance), ("debt_stress", finance),
+                ("research_evidence", bond), ("subscription_review", bond),
+            ))
         return Task("full", (
             ("bond_info", bond), ("industry_issuance", {"industry": target.industry}),
             ("comparable_bonds", bond), ("benchmark_curve", bond),
@@ -98,17 +109,23 @@ def task_for(query, engine):
             ("terms_analysis", bond), ("market_change", bond), ("issue_pricing", bond), ("subscription_review", bond),
         ))
     if any(word in q for word in ("历史验证", "历史回测", "rmse", "mae", "backtest")):
+        if engine.data_type == "real":
+            raise InputError("真实发行结果请在模型验证页独立核对")
         return Task("validation", (("historical_validation", {}),))
     if any(word in q for word in ("业务sop", "sop", "检索", "业务规则", "研究材料")):
         return Task("knowledge", (("search_knowledge", {"query": query}),))
     if any(word in q for word in ("行业", "历史发行", "industry")) and any(
         word in q for word in ("发行", "规模", "分布", "industry")
     ):
-        values = {target.industry, *(b.industry for _, b, _ in engine.records if b)}
+        values = {target.industry}
+        if research is None:
+            values.update(b.industry for _, b, _ in engine.records if b)
         industry = resolve_entity(query, values, target.industry, "行业")
         return Task("industry", (("industry_issuance", {"industry": industry}),))
     if any(word in q for word in ("信用资质", "偿债", "压力测试", "信用评级", "issuer credit")):
-        values = {target.issuer, *(b.issuer for _, b, _ in engine.records if b), *(r.issuer for r in engine.financials)}
+        values = {target.issuer, *(r.issuer for r in engine.financials)}
+        if research is None:
+            values.update(b.issuer for _, b, _ in engine.records if b)
         issuer = resolve_entity(query, values, target.issuer, "主体")
         args = {"issuer": issuer}
         return Task("credit", (("issuer_credit", args), ("debt_stress", args)))

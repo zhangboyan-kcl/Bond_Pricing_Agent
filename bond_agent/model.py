@@ -47,6 +47,7 @@ class Provider:
 OPENAI = Provider("openai", "OpenAI", "https://api.openai.com/v1", "gpt-4.1-mini", "max_completion_tokens")
 DEEPSEEK = Provider("deepseek", "DeepSeek", "https://api.deepseek.com", "deepseek-flash", "max_tokens")
 PROVIDERS = {p.name: p for p in (DEEPSEEK, OPENAI)}
+DEEPSEEK_RESEARCH_MODELS = (DEEPSEEK.default_model, "deepseek-v4-pro")
 
 
 class RejectRedirect(HTTPRedirectHandler):
@@ -130,11 +131,11 @@ class ChatCompletionsClient:
         self._opener = build_opener(RejectRedirect())
 
     @classmethod
-    def from_env(cls):
+    def from_env(cls, *, model=None):
         prefix = cls.profile.prefix
         return cls(
             os.environ.get(f"{prefix}_API_KEY"),
-            os.environ.get(f"{prefix}_MODEL"),
+            os.environ.get(f"{prefix}_MODEL") if model is None else model,
             os.environ.get(f"{prefix}_BASE_URL"),
             timeout=environment_limit("BOND_LLM_TIMEOUT_SECONDS", 25),
             max_tokens=environment_limit("BOND_LLM_MAX_OUTPUT_TOKENS", 800),
@@ -232,9 +233,9 @@ class DeepSeekClient(ChatCompletionsClient):
     profile = DEEPSEEK
 
 
-def model_client(provider=None):
+def model_client(provider=None, *, model=None):
     cls = {"openai": OpenAIClient, "deepseek": DeepSeekClient}[selected_provider(provider)]
-    return cls.from_env()
+    return cls.from_env(model=model)
 
 
 class MockClient:
