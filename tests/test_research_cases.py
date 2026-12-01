@@ -173,6 +173,8 @@ class ResearchAgentTests(unittest.TestCase):
         for text in ("1.50752240%", "1.50463021%", "1.51041458%", "1.55533886%", "生成的研究分析", "正式估值未形成"):
             self.assertIn(text, result["report_md"])
         self.assertTrue(all(note["sources"] for note in result["interpretation"]["analysis"]))
+        self.assertIn("资产负债率由低至高 惠州亿纬锂能股份有限公司 → 宁德时代新能源科技股份有限公司 → 中创新航科技集团股份有限公司",
+                      result["report_md"])
         synthesis = stub.requests[1]["payload"]
         self.assertNotIn("tools", synthesis)
         self.assertIn("综合研究所需的工具证据", synthesis["messages"][-1]["content"])
@@ -250,6 +252,22 @@ class ResearchAgentTests(unittest.TestCase):
                 fabricated = dict(EXAMPLE_ANALYSIS[1], text=f"现金与授信须按实体区分，目前有效证据仍有缺项。{claim}，这些事项仍须跟踪。")
                 with self.assertRaises(ModelError):
                     attributed_analysis([fabricated], result["outputs"], result["events"])
+
+    def test_unsupported_coverage_comparison_is_withheld(self):
+        outcome = self.agent.run(FULL)
+        note = dict(EXAMPLE_ANALYSIS[1], text=
+            "发行人对债务的覆盖能力好于部分同行。资金归集与授信条件仍需核实，历史经营现金流和资本支出有明确报告期，偿债窗口仍待核对。")
+        result, = attributed_analysis([note], outcome["outputs"], outcome["events"])
+        self.assertIn("隔离", result["withheld"])
+        self.assertNotIn("好于", result["text"])
+        self.assertIn("偿债窗口仍待核对", result["text"])
+
+    def test_reversed_peer_direction_is_rejected_instead_of_published(self):
+        outcome = self.agent.run(FULL)
+        false_credit = dict(EXAMPLE_ANALYSIS[1], text=
+            "宁德时代的资产负债率高于中创新航，资本结构与授信的可用性仍需结合偿债窗口核实，留存依据后再进入复核。")
+        with self.assertRaisesRegex(ModelError, "Python 排序表"):
+            attributed_analysis([false_credit], outcome["outputs"], outcome["events"])
 
     def test_model_cannot_cite_an_unexecuted_tool(self):
         result = self.agent.run("查询目标行业发行情况")

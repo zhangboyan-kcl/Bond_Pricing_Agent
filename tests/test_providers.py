@@ -149,6 +149,37 @@ class WireCompatibilityTests(unittest.TestCase):
         self.assertNotIn(KEY, json.dumps(result))
         self.assertNotIn("fixture reasoning", json.dumps(result))
 
+    def test_deepseek_thinking_preserves_authorized_wire_context_only(self):
+        engine = PricingEngine(original_case())
+        target = {"bond_id": engine.target.bond_id}
+        first = {"role": "assistant", "content": None, "reasoning_content": "private fixture planning",
+                 "tool_calls": [call("thinking-a", "bond_info", target)]}
+        second = {"role": "assistant", "content": '{"focus":["evidence"]}',
+                  "reasoning_content": "private fixture conclusion"}
+        client, stub = mock_client(DeepSeekClient, [
+            wire(first, finish_reason="tool_calls"), wire(second),
+        ], reasoning_effort="high")
+        result = Agent(engine).run("请核查目标评级", mode="llm", client=client)
+        self.assertEqual(result["reasoning_effort"], "high")
+        self.assertEqual(result["reasoning_responses"], 2)
+        self.assertEqual(stub.requests[0]["payload"]["thinking"], {"type": "enabled"})
+        self.assertEqual(stub.requests[0]["payload"]["reasoning_effort"], "high")
+        self.assertEqual(stub.requests[1]["payload"]["messages"][2], first)
+        self.assertNotIn("private fixture", json.dumps(result))
+        self.assertNotIn("reasoning_content", json.dumps(result))
+
+    def test_thinking_configuration_is_explicit_and_budgeted(self):
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": KEY, "DEEPSEEK_REASONING_EFFORT": "high"}, clear=True):
+            client = model_client("deepseek", model="deepseek-v4-pro")
+            self.assertEqual((client.reasoning_effort, client.timeout, client.max_tokens, client.max_total_tokens),
+                             ("high", 70, 5600, 240000))
+            disabled = model_client("deepseek", reasoning_effort="disabled")
+            self.assertEqual((disabled.reasoning_effort, disabled.max_tokens), ("disabled", 800))
+        with self.assertRaisesRegex(ModelError, "思考强度"):
+            OpenAIClient(KEY, reasoning_effort="high")
+        with self.assertRaisesRegex(ModelError, "思考强度"):
+            DeepSeekClient(KEY, reasoning_effort="unknown")
+
     def test_output_cutoff_reports_true_consumption(self):
         client, _ = mock_client(DeepSeekClient, [wire(finish_reason="length")])
         result = Agent(PricingEngine(original_case())).run("请查询目标评级", mode="llm", client=client)

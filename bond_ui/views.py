@@ -132,6 +132,9 @@ def credit_page(engine):
             "经营净现金流（亿元）": safe_yi(row["operating_cash_flow"]),
             "来源": row["evidence"]["source"],
         } for row in comparison])
+        order = credit["comparison_order"]["debt_ratio_low_to_high"]
+        if order:
+            st.caption("资产负债率由低至高　" + " → ".join(order))
         document("同行报表字段与证据", comparison)
     else:
         table([{

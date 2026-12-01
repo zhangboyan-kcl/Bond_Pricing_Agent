@@ -109,6 +109,7 @@ class Agent:
             "bond_id": self.subject.target.bond_id, "as_of": self.subject.as_of.isoformat(), "intent": None,
             "status": "completed", "error": None, "model_turns": 0, "api_requests": 0,
             "http_responses": 0, "http_successes": 0, "analysis_retries": 0,
+            "reasoning_effort": None, "reasoning_responses": 0,
             "usage": {**dict.fromkeys(TOKEN_FIELDS), "reported_rounds": 0, "unreported_rounds": 0},
             "interpretation": {"focus": [], "missing": []},
         }
@@ -137,7 +138,8 @@ class Agent:
                     client = MockClient.for_task(plan)
                 if client is None or client.mode != mode:
                     raise InputError("缺少与所选模式一致的模型客户端")
-                outcome.update(provider=client.provider, model=client.model)
+                outcome.update(provider=client.provider, model=client.model,
+                               reasoning_effort=getattr(client, "reasoning_effort", None))
                 counters = {"api_requests": "request_count", "http_responses": "http_responses", "http_successes": "http_successes"}
                 start = {key: getattr(client, field, 0) for key, field in counters.items()}
                 try:
@@ -235,6 +237,9 @@ class Agent:
             if not isinstance(turn, ModelTurn) or not isinstance(turn.message, dict) or turn.message.get("role") != "assistant":
                 raise ModelError("模型消息必须由 assistant 发起")
             usage_update(outcome["usage"], turn.usage)
+            reasoning = turn.message.get("reasoning_content")
+            if isinstance(reasoning, str) and reasoning.strip() and outcome["reasoning_effort"] in {"low", "high", "max"}:
+                outcome["reasoning_responses"] += 1
             batch = tool_batch(turn.message.get("tool_calls"), seen, self.limits.max_tools - len(tools.events))
             if synthesis and batch:
                 raise ModelError("研究证据已满足，综合分析轮不接收工具调用")
@@ -252,6 +257,8 @@ class Agent:
                     if not grounded or outcome["analysis_retries"] >= 2 or round_index + 1 == self.limits.max_rounds:
                         raise
                     outcome["analysis_retries"] += 1
+                    if active_schemas and outcome["reasoning_effort"] in {"low", "high", "max"}:
+                        messages.append({**turn.message, "content": "此前提交的研究正文需要复核。"})
                     messages.append({"role": "user", "content": f"研究输出核验未通过：{error}。请补齐证据，按系统约定返回。"})
                     continue
                 outcome["interpretation"] = interpretation

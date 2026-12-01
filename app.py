@@ -7,7 +7,9 @@ import streamlit as st
 
 from bond_agent import Agent, Limits
 from bond_agent.knowledge import CSV_SECTIONS, KnowledgeBase, add_csv_rows, import_case
-from bond_agent.model import DEEPSEEK_RESEARCH_MODELS, ModelError, PROVIDERS, model_client, selected_provider
+from bond_agent.model import (
+    DEEPSEEK_RESEARCH_MODELS, ModelError, PROVIDERS, REASONING_EFFORTS, model_client, selected_provider,
+)
 from bond_pricing import InputError, PricingEngine
 from bond_pricing.demo import original_case
 from bond_pricing.research import BUILTIN_LABELS, ResearchCase, valuation_status
@@ -116,6 +118,8 @@ def show_agent_result(result):
         inp = usage["prompt_tokens"] if usage["prompt_tokens"] is not None else "—"
         out = usage["completion_tokens"] if usage["completion_tokens"] is not None else "—"
         st.caption(f'已报告输入 {inp} / 输出 {out} Tokens · {usage["reported_rounds"]} 轮有统计 · {usage["unreported_rounds"]} 轮无统计')
+        if result["reasoning_effort"] in {"low", "high", "max"}:
+            st.caption(f'思考强度 {result["reasoning_effort"]} · {result["reasoning_responses"]} 轮返回思考字段')
         if result["analysis_retries"]:
             st.caption(f'研究正文校验后重新生成 {result["analysis_retries"]} 次')
     with st.expander("工具执行记录", expanded=True):
@@ -166,8 +170,12 @@ def agent_page(engine):
             if research and provider == "deepseek":
                 options = list(dict.fromkeys((client.model, *DEEPSEEK_RESEARCH_MODELS)))
                 model = st.selectbox("DeepSeek 研究模型", options, key="research_model")
-                if model != client.model:
-                    client = model_client(provider, model=model)
+                effort = st.selectbox(
+                    "DeepSeek 思考强度", REASONING_EFFORTS, index=REASONING_EFFORTS.index(client.reasoning_effort),
+                    format_func=lambda value: "关闭" if value == "disabled" else value, key="research_reasoning",
+                )
+                if (model, effort) != (client.model, client.reasoning_effort):
+                    client = model_client(provider, model=model, reasoning_effort=effort)
         except ModelError as error:
             st.caption(f"{PROVIDERS[provider].label} · 服务端未配置凭证或配置无效")
             st.caption(str(error))
@@ -180,7 +188,9 @@ def agent_page(engine):
     documents = [] if research else collect_documents()
     digest = hashlib.sha256()
     digest.update(serialized(engine.case).encode("utf-8"))
-    digest.update(serialized([mode, provider, client.model if client else None, task, [(i.name, date, period) for i, date, period in documents]]).encode("utf-8"))
+    model_config = (client.model, client.reasoning_effort) if client else None
+    file_dates = [(item.name, release, period) for item, release, period in documents]
+    digest.update(serialized([mode, provider, model_config, task, file_dates]).encode("utf-8"))
     for item, _, _ in documents:
         digest.update(item.getvalue())
     signature = digest.hexdigest()
@@ -203,6 +213,9 @@ def agent_page(engine):
     last = st.session_state.get("analysis")
     if last is not None and last[0] == signature:
         show_agent_result(last[1])
+    if research is not None and research.key == "catl":
+        with st.expander("已验收的旗舰思考研究"):
+            st.markdown((research.folder / "Agent事前研究报告.md").read_text(encoding="utf-8"))
 
 
 def main():

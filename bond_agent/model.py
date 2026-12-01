@@ -48,6 +48,7 @@ OPENAI = Provider("openai", "OpenAI", "https://api.openai.com/v1", "gpt-4.1-mini
 DEEPSEEK = Provider("deepseek", "DeepSeek", "https://api.deepseek.com", "deepseek-flash", "max_tokens")
 PROVIDERS = {p.name: p for p in (DEEPSEEK, OPENAI)}
 DEEPSEEK_RESEARCH_MODELS = (DEEPSEEK.default_model, "deepseek-v4-pro")
+REASONING_EFFORTS = ("disabled", "low", "high", "max")
 
 
 class RejectRedirect(HTTPRedirectHandler):
@@ -105,7 +106,7 @@ class ChatCompletionsClient:
 
     def __init__(
         self, api_key, model=None, base_url=None, *, timeout=25, max_tokens=800, max_requests=12,
-        max_total_tokens=180_000, max_payload_bytes=96_000, max_retries=1,
+        max_total_tokens=180_000, max_payload_bytes=96_000, max_retries=1, reasoning_effort="disabled",
     ):
         profile = self.profile
         if not isinstance(api_key, str) or not api_key or any(not 33 <= ord(ch) <= 126 for ch in api_key):
@@ -114,6 +115,9 @@ class ChatCompletionsClient:
         if (not isinstance(model, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,159}", model.strip())
                 or model.strip() == api_key or SECRET.search(model)):
             raise ModelError(f"{profile.prefix}_MODEL 无效")
+        if reasoning_effort not in REASONING_EFFORTS or (reasoning_effort != "disabled" and profile.name != "deepseek"):
+            raise ModelError("思考强度只支持 DeepSeek 的 disabled、low、high 或 max")
+        self.reasoning_effort = reasoning_effort
         self._api_key = api_key
         self.provider = profile.name
         self.model = model.strip()
@@ -131,18 +135,22 @@ class ChatCompletionsClient:
         self._opener = build_opener(RejectRedirect())
 
     @classmethod
-    def from_env(cls, *, model=None):
+    def from_env(cls, *, model=None, reasoning_effort=None):
         prefix = cls.profile.prefix
+        if reasoning_effort is None:
+            reasoning_effort = os.environ.get("DEEPSEEK_REASONING_EFFORT", "disabled") if prefix == "DEEPSEEK" else "disabled"
+        regular = reasoning_effort == "disabled"
         return cls(
             os.environ.get(f"{prefix}_API_KEY"),
             os.environ.get(f"{prefix}_MODEL") if model is None else model,
             os.environ.get(f"{prefix}_BASE_URL"),
-            timeout=environment_limit("BOND_LLM_TIMEOUT_SECONDS", 25),
-            max_tokens=environment_limit("BOND_LLM_MAX_OUTPUT_TOKENS", 800),
+            timeout=environment_limit("BOND_LLM_TIMEOUT_SECONDS", 25 if regular else 70),
+            max_tokens=environment_limit("BOND_LLM_MAX_OUTPUT_TOKENS", 800 if regular else 5600),
             max_requests=environment_limit("BOND_LLM_MAX_REQUESTS", 12),
-            max_total_tokens=environment_limit("BOND_LLM_MAX_TOTAL_TOKENS", 180_000),
+            max_total_tokens=environment_limit("BOND_LLM_MAX_TOTAL_TOKENS", 180_000 if regular else 240_000),
             max_payload_bytes=environment_limit("BOND_LLM_MAX_PAYLOAD_BYTES", 96_000),
             max_retries=environment_limit("BOND_LLM_MAX_RETRIES", 1),
+            reasoning_effort=reasoning_effort,
         )
 
     def payload(self, messages, tools):
@@ -150,7 +158,10 @@ class ChatCompletionsClient:
         if tools:
             payload.update(tools=tools, tool_choice="auto")
         if self.provider == "deepseek":
-            payload["thinking"] = {"type": "disabled"}
+            thinking = self.reasoning_effort != "disabled"
+            payload["thinking"] = {"type": "enabled" if thinking else "disabled"}
+            if thinking:
+                payload["reasoning_effort"] = self.reasoning_effort
         return payload
 
     def _reserve(self, body):
@@ -233,9 +244,9 @@ class DeepSeekClient(ChatCompletionsClient):
     profile = DEEPSEEK
 
 
-def model_client(provider=None, *, model=None):
+def model_client(provider=None, *, model=None, reasoning_effort=None):
     cls = {"openai": OpenAIClient, "deepseek": DeepSeekClient}[selected_provider(provider)]
-    return cls.from_env(model=model)
+    return cls.from_env(model=model, reasoning_effort=reasoning_effort)
 
 
 class MockClient:

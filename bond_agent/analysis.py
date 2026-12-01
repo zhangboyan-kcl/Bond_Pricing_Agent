@@ -23,6 +23,12 @@ QUANTITATIVE = re.compile(
     r"(?:个基点|个样本|个百分点|百分比|亿元|万元|元|年|月|日|只|次|期|成|倍|笔|家|天|基点|BP)"
     r"|百分之|半数|过半|翻番"
 )
+NAMED_LEVERAGE_ORDER = re.compile(
+    r"(?:资产负债率|负债率|杠杆)[^。！？；]*?(?:高于|低于|优于|差于|仅次于|高过|超过|最低|最高)"
+)
+UNVERIFIED_COVERAGE = re.compile(
+    r"(?:偿债覆盖|债务的覆盖|本息覆盖)[^。！？；，]{0,18}(?:好于|优于|高于|低于|充足|充裕|足够)"
+)
 OUTCOME_TASK = re.compile(
     r"发行结果|事后验证|历史回测|实际(?:发行|票息|利率)|最终(?:发行利率|票息)|[%％]"
 )
@@ -66,9 +72,13 @@ def attributed_analysis(raw, outputs, events, *, complete=False):
         if not isinstance(content, str) or not 35 <= len(content.strip()) <= 330:
             raise ModelError(f"{title}段需要三十五至三百三十个字的具体分析")
         safe_tenor = {3: "三年", 5: "五年"}.get(outputs.get("bond_info", {}).get("term_years"), "")
-        screened = content.replace(safe_tenor, "") if safe_tenor else content
+        screened = re.sub(r"\s+", "", content)
+        if safe_tenor:
+            screened = screened.replace(safe_tenor, "")
         if QUANTITATIVE.search(screened):
             raise ModelError(f"{title}段含金额、计数、利率或幅度。请只写因果解释。金额、计数和利差由 Python 附表提供")
+        if topic == "credit" and NAMED_LEVERAGE_ORDER.search(screened):
+            raise ModelError("信用段须将杠杆高低方向交由 Python 排序表，正文解释杠杆结构和偿债影响")
         if redact(content) != content or UNSUPPORTED.search(content):
             raise ModelError(f"{title}段包含外部链接、事后结果用语或未经确认的审批判断")
         if (
@@ -84,9 +94,19 @@ def attributed_analysis(raw, outputs, events, *, complete=False):
             if citation is None:
                 raise ModelError("模型引用了未执行或已隔离的工具")
             links.extend(sources(citation["result"]))
+        text = content.strip()
+        withheld = None
+        if topic in {"credit", "risk"} and not outputs.get("debt_stress", {}).get("scenarios"):
+            sentences = re.split(r"(?<=[。！？；])", text)
+            verified = "".join(sentence for sentence in sentences if not UNVERIFIED_COVERAGE.search(sentence)).strip()
+            if verified != text:
+                if len(verified) < 35:
+                    raise ModelError("偿债结论缺少同一窗口数据，请解释资金口径与待核证据")
+                text = verified
+                withheld = "已隔离缺少同一窗口证据的偿债覆盖比较。"
         seen.add(topic)
-        notes.append({"topic": topic, "title": TOPICS[topic][0], "text": content.strip(),
-                      "tools": list(dict.fromkeys(refs)), "sources": links})
+        notes.append({"topic": topic, "title": title, "text": text, "tools": list(dict.fromkeys(refs)),
+                      "sources": links, **({"withheld": withheld} if withheld else {})})
     if complete and seen != TOPICS.keys():
         raise ModelError("综合研究需要行业、信用、市场与复核四个有证据的分析段落")
     return notes

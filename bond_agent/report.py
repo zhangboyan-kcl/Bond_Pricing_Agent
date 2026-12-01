@@ -195,6 +195,8 @@ def report(outcome):
                 f'{esc(item["text"])} {research_sources(item["sources"])}'.rstrip(), "",
                 "工具依据 " + "、".join(f"`{tool}`" for tool in item["tools"]), "",
             ))
+            if item.get("withheld"):
+                sections.extend((item["withheld"], ""))
         sections.append("下文数值由 Python 计算，估值与申购状态由确定性规则返回。")
 
     if bond := outputs.get("bond_info"):
@@ -239,6 +241,9 @@ def report(outcome):
                 revenue, income, ocf = (fmt(value / 100 if value is not None else None, places=2) for value in values)
                 sections.append(f'| {esc(row["issuer"])} | {row["period_end"]} | {revenue} | {income} | {fmt(row["debt_to_assets_pct"], "%", 2)} | {ocf} |')
             sections.extend(("", esc(credit["comparison_note"])))
+            order = credit.get("comparison_order", {}).get("debt_ratio_low_to_high", [])
+            if order:
+                sections.append("- 资产负债率由低至高 " + " → ".join(esc(issuer) for issuer in order))
     if stress := outputs.get("debt_stress"):
         part("偿债压力测试")
         for scenario in stress["scenarios"]:

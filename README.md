@@ -16,7 +16,7 @@ bash scripts/setup_environment.sh
 .venv/bin/python -m unittest discover -v
 ```
 
-侧栏切换案例和六个页面。服务器配置 `DEEPSEEK_API_KEY` 后，可选择真实 LLM 模式，默认 DeepSeek `deepseek-flash`。事前 Agent 使用专用证据集，实际发行数据在“模型验证与项目说明”页主动读取。
+侧栏切换案例和六个页面。服务器配置 `DEEPSEEK_API_KEY` 后，可选择真实 LLM 模式，默认 DeepSeek `deepseek-flash`。宁德时代完整研究的复核配置为 `deepseek-v4-pro` 与思考强度 `high`。事前 Agent 使用专用证据集，实际发行数据在“模型验证与项目说明”页主动读取。
 
 ```bash
 .venv/bin/python -m bond_agent --builtin catl --mode offline
@@ -24,7 +24,7 @@ bash scripts/setup_environment.sh
 .venv/bin/python -m bond_pricing.verification --builtin catl
 ```
 
-[宁德时代补证及定价研究](docs/real_cases/catl-2026-mtn007b/补证与定价回溯.md) · [中创新航事前研究](docs/real_cases/calb-2026-mtn001/README.md) · [系统使用说明](docs/系统使用说明.md) · [真实联调验收](docs/真实联调验收.md)
+[宁德时代补证及定价研究](docs/real_cases/catl-2026-mtn007b/补证与定价回溯.md) · [旗舰思考研究摘要](docs/real_cases/catl-2026-mtn007b/Agent事前研究报告.md) · [中创新航事前研究](docs/real_cases/calb-2026-mtn001/README.md) · [系统使用说明](docs/系统使用说明.md) · [真实联调验收](docs/真实联调验收.md)
 
 ## 原型与重建记录
 
