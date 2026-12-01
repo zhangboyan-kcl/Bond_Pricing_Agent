@@ -6,3 +6,18 @@
 4. 此包仅实现可复现离线定价计算及 Codex开发指令原型，没有 API 工具注册、实时市场接口、真实交易、真实全行业样本或正式信用评级。用真实数据时须更新筛选条件、财务数据和利差调整依据。
 5. 可选历史验证目标：26中联重科MTN002(科创债)，发行日2026-07-09，5年期。另行获取发行前材料及同期限可比样本；本包模拟三年期数据不能用于该券。发行结果作为事后对照：https://www.chinamoney.com.cn/chinese/ltss1/20260710/3373806.html
 6. 计划使用大模型API工具调用及Streamlit构建独立应用。Codex是开发工具，不是已接入的运行时定价Agent。尚未实现改进模型、API调用、在线部署或真实回测。
+
+## 重建 V2.0 金融引擎
+
+```bash
+python pricing.py
+python -m bond_pricing
+python -m bond_pricing --case private_data/case.json --output output/pricing.json
+python -m unittest discover -v
+```
+
+Python 3.11 及以上。原始案例继续复现 2.28%。重建 V2.0 的原附件衍生模拟中枢为 2.28071747%，本地引擎输出计算、证据、缺失及复核事项。自备案例和导出目录需先创建。
+
+- [金融模型说明](docs/金融模型说明.md)
+- [数据字段](docs/数据字段.md)
+- [重建记录和实际测试](docs/重建记录.md)
