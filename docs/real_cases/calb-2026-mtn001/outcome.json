@@ -1,0 +1,23 @@
+{
+  "bond_id": "中创新航科技集团股份有限公司2026年度第一期绿色科技创新债券",
+  "security_code": "102681680",
+  "short_name": "26中创新航MTN001（科创债）",
+  "issued_on": "2026-04-24",
+  "interest_start_on": "2026-04-27",
+  "listed_on": "2026-04-28",
+  "maturity_on": "2029-04-27",
+  "actual_yield_pct": 2.16,
+  "actual_issue_price_cny_per_100": 100,
+  "actual_issue_amount": 7,
+  "amount_unit": "人民币亿元",
+  "coupon_type": "fixed",
+  "actual_evidence": {
+    "source": "https://www.chinamoney.org.cn/chinese/ltss1/20260427/3325575.html",
+    "published_on": "2026-04-27",
+    "position": "交易要素表",
+    "data_type": "real",
+    "period_end": null
+  },
+  "source_id": "S20",
+  "use": "仅留存事后发行结果；本阶段未形成事前估计，不用于筛券、曲线输入、调整或误差计算。"
+}

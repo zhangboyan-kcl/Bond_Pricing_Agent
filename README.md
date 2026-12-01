@@ -52,3 +52,7 @@ bash scripts/setup_environment.sh
 默认 DeepSeek `deepseek-flash`，可从页面或 `BOND_MODEL_PROVIDER` 切换 OpenAI。环境变量参考 `.env.example`。先运行离线或 Mock 演示即可核验财务结果。真实模式需服务端凭证和显式运行。独立的真实连接和多轮工具脚本见 [模型服务配置](docs/模型服务配置.md)。
 
 真实 DeepSeek 联调、报告修正和用量统计见 [真实联调验收](docs/真实联调验收.md)。重建版的测试结果和与历史版本的差异见 [重建记录](docs/重建记录.md)。
+
+## 真实科创债案例研究
+
+中创新航绿色科创债的事前数据、发行样本、财务资料和定价所需证据缺口见 [一级发行数据准备](docs/real_cases/calb-2026-mtn001/README.md)。

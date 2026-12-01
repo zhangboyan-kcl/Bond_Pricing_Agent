@@ -1,0 +1,217 @@
+{
+  "data_type": "real",
+  "as_of": "2026-04-23",
+  "yield_unit": "pct",
+  "spread_unit": "bp",
+  "benchmark_series": "中债国债收益率曲线",
+  "credit_spread_series": null,
+  "target": {
+    "bond_id": "中创新航科技集团股份有限公司2026年度第一期绿色科技创新债券",
+    "issuer": "中创新航科技集团股份有限公司",
+    "industry": "锂离子电池制造（动力与储能）",
+    "market": "interbank",
+    "bond_type": "MTN",
+    "issue_date": "2026-04-24",
+    "term_years": 3,
+    "subject_rating": "AA+",
+    "bond_rating": "NR",
+    "coupon_type": null,
+    "options": null,
+    "enhancements": null,
+    "is_innovation": true,
+    "issue_amount": null,
+    "amount_unit": null,
+    "evidence": {
+      "source": "https://www.chinamoney.org.cn/dqs/cm-s-notice-query/fileDownLoad.do?contentId=3323058&mode=save&priority=0#page=1",
+      "published_on": "2026-04-23",
+      "position": "PDF 第1–4页，重要提示、基本情况、申购区间及时间",
+      "data_type": "real",
+      "period_end": null
+    }
+  },
+  "book": {
+    "low_pct": 1.9,
+    "high_pct": 2.3,
+    "evidence": {
+      "source": "https://www.chinamoney.org.cn/dqs/cm-s-notice-query/fileDownLoad.do?contentId=3323058&mode=save&priority=0#page=1",
+      "published_on": "2026-04-23",
+      "position": "PDF 第1–4页，重要提示、基本情况、申购区间及时间",
+      "data_type": "real",
+      "period_end": null
+    }
+  },
+  "comparables": [],
+  "benchmarks": [],
+  "credit_spreads": [],
+  "financials": [
+    {
+      "issuer": "中创新航科技集团股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703841_c.pdf",
+        "published_on": "2026-03-27",
+        "position": "印刷页2、4–5及管理层讨论和分析的经营业绩与财务资源段",
+        "data_type": "real",
+        "period_end": "2025-12-31"
+      },
+      "figures": {
+        "total_assets": 148555.128,
+        "total_liabilities": 95098.519,
+        "interest_bearing_debt": 58300.706,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": 25505.082,
+        "operating_cash_flow": 10160.09,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "宁德时代新能源科技股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://static.cninfo.com.cn/finalpage/2026-03-09/1225002666.PDF",
+        "published_on": "2026-03-10",
+        "position": "第二节主要会计数据和财务指标、第八节合并资产负债表",
+        "data_type": "real",
+        "period_end": "2025-12-31"
+      },
+      "figures": {
+        "total_assets": 974827.544,
+        "total_liabilities": 603801.22,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": 133219.982,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "惠州亿纬锂能股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://static.cninfo.com.cn/finalpage/2026-03-28/1225045391.PDF",
+        "published_on": "2026-03-28",
+        "position": "第二节主要会计数据和财务指标、第八节合并资产负债表",
+        "data_type": "real",
+        "period_end": "2025-12-31"
+      },
+      "figures": {
+        "total_assets": 125542.29656958,
+        "total_liabilities": 80570.86598693,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": 7492.13166679,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    },
+    {
+      "issuer": "国轩高科股份有限公司",
+      "industry": "锂离子电池制造（动力与储能）",
+      "unit": "人民币百万元",
+      "evidence": {
+        "source": "https://static.cninfo.com.cn/finalpage/2025-10-25/1224733537.PDF",
+        "published_on": "2025-10-25",
+        "position": "第1页主要会计数据和财务指标、合并资产负债表及年初至报告期末现金流量表",
+        "data_type": "real",
+        "period_end": "2025-09-30"
+      },
+      "figures": {
+        "total_assets": 121148.99286156,
+        "total_liabilities": 86885.66761972,
+        "interest_bearing_debt": null,
+        "unrestricted_cash": null,
+        "ebitda": null,
+        "ebit": null,
+        "interest_expense": null,
+        "short_term_debt": null,
+        "operating_cash_flow": 457.18931949,
+        "operating_cash_before_interest": null,
+        "capex": null,
+        "confirmed_available_credit": null,
+        "principal_due": null,
+        "interest_due": null
+      }
+    }
+  ],
+  "research": {
+    "status": "blocked_pending_evidence",
+    "cutoff_cst": "2026-04-23T23:59:59+08:00",
+    "comparable_window": {
+      "from": "2026-01-23",
+      "through": "2026-04-22",
+      "minimum_count": 3
+    },
+    "underwriting_window": {
+      "from": "2026-04-24",
+      "through": "2027-04-23"
+    },
+    "industry_classification": {
+      "basis": "研究分组，按主营产品划定电池制造；报告书及公告定位见 financials.csv 和 issuance.csv",
+      "source_ids": [
+        "S04",
+        "S05",
+        "S12",
+        "S13",
+        "S14"
+      ]
+    },
+    "target_source_ids": {
+      "offering_plan": "S01",
+      "subject_rating": "S01",
+      "rating_outlook": "S04",
+      "prospectus_metadata": "S02",
+      "issuance_documents_metadata": "S03"
+    },
+    "offering_plan": {
+      "registration_notice": "中市协注〔2025〕MTN373号",
+      "subject_rating_agency": "中诚信国际",
+      "subject_rating_outlook": "稳定",
+      "bond_rating_as_disclosed": "/",
+      "label": [
+        "绿色",
+        "科创"
+      ],
+      "basic_size": 5,
+      "maximum_size": 7,
+      "size_unit": "人民币亿元",
+      "face_value_cny": 100,
+      "price_cny_per_100": 100,
+      "planned_book_opens_cst": "2026-04-24T09:00:00+08:00",
+      "planned_book_closes_cst": "2026-04-24T18:00:00+08:00",
+      "planned_payment_date": "2026-04-27",
+      "planned_maturity_date": "2029-04-27",
+      "coupon_payment_frequency": "每年"
+    },
+    "status_reasons": [
+      "募集说明书全文尚未复核，估值日前文件未确认票息类型、含权与增信完整条款。",
+      "本次调查未找到满足同一行业、同一主体评级、普通无担保结构、期限与90日窗口的可入模样本。",
+      "尚无估值日可核验的3年期国债节点和主体AA+、同一国债基准的银行间市场信用利差；候选券发行日节点需求见 market_data.csv。",
+      "偿债窗口内非受限现金、扣息前现金流、资本支出、确认为可用的授信及逐笔到期本息仍缺证。",
+      "无可追溯的调整审批、真实询价或投资准入记录。"
+    ]
+  }
+}

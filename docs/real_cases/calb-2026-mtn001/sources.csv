@@ -1,0 +1,33 @@
+source_id,availability,authority,title,url,posting_url,published_on,published_at_cst,period_end,location,access_status
+S01,pre_cutoff,发行人及主承销商，经中国货币网披露,中创新航当期绿色科技创新债券申购说明,https://www.chinamoney.org.cn/dqs/cm-s-notice-query/fileDownLoad.do?contentId=3323058&mode=save&priority=0#page=1,https://www.chinamoney.org.cn/chinese/zqfxgg/20260423/3323058.html?cp=zqfx,2026-04-23,09:14,,PDF 第1–4页，重要提示、基本情况、申购区间及时间,正文已核对
+S02,pre_cutoff,发行人，经中国货币网披露,中创新航当期募集说明书公告,https://www.chinamoney.org.cn/chinese/zqfxgg/20260423/3322689.html?cp=zqfx,,2026-04-23,08:57,,公告标题及募集说明书附件入口,仅核对公告元数据，附件未成功读取
+S03,pre_cutoff,发行人，经上海清算所披露,中创新航当期发行披露文件集合,https://www.shclearing.com.cn/xxpl/fxpl/mtn/202604/t20260423_1770080.html,,2026-04-23,,,募集说明书、法律意见书、财务报告及绿色评估附件列表,仅核对公告与附件清单
+S04,pre_cutoff,中诚信国际，经中国货币网披露,2026年度中创新航科技集团股份有限公司信用评级报告 CCXI-20260659M,https://www.chinamoney.org.cn/dqs/cm-s-notice-query/fileDownLoad.do?contentId=3322690&mode=save&priority=0#page=4,https://www.chinamoney.org.cn/chinese/zxpjbg/20260423/3322690.html?cp=zxpjbg,2026-04-23,08:57,2025-09-30,评级结论、印刷页15–16流动性及其他事项、表11,正文已核对；报告覆盖多个期间，此表记录所引财务时点
+S05,pre_cutoff,发行人，经香港交易所披露,中创新航截至2025年12月31日止年度全年业绩公告,https://www.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703841_c.pdf,,2026-03-27,,2025-12-31,印刷页2、4–5及管理层讨论和分析的经营业绩与财务资源段,正文已核对
+S06,pre_cutoff,中国外汇交易中心,26宁德时代MTN001（科创债）上市流通公告,https://www.chinamoney.com.cn/chinese/ltss1/20260209/3282525.html,,2026-02-09,18:30,,交易要素表、重要提示第3项,正文已核对
+S07,pre_cutoff,中国外汇交易中心,26国轩高科GN001上市流通公告,https://www.chinamoney.com.cn/chinese/ltss1/20260323/3303293.html,,2026-03-23,16:50,,交易要素表,正文已核对
+S08,pre_cutoff,中国外汇交易中心,25国轩高科GN001（科创债）上市流通公告,https://www.chinamoney.com.cn/chinese/ltss1/20251112/3230983.html,,2025-11-12,17:40,,交易要素表,正文已核对
+S09,pre_cutoff,中国外汇交易中心,25中创新航MTN001（科创债）上市流通公告,https://www.chinamoney.com.cn/chinese/ltss1/20250515/3114845.html,,2025-05-15,16:40,,交易要素表,正文已核对
+S10,pre_cutoff,上海清算所,25中创新航MTN002（科创债）交易流通要素公告,https://www.shclearing.com.cn/xxpl/jyltysgg/mtn_542/202510/t20251029_1665789.html,,2025-10-29,,,要素表，主体评级、债项评级、发行日及票息栏,正文已核对
+S11,pre_cutoff,发行人，经巨潮资讯网披露,璞泰来2026年度第一期科技创新债券发行结果公告,https://static.cninfo.com.cn/finalpage/2026-03-25/1225027815.PDF#page=1,,2026-03-25,,,公告编号2026-025，第1页，发行日期、期限、规模及发行利率,正文已核对
+S12,pre_cutoff,发行人，经巨潮资讯网披露,宁德时代2025年年度报告,https://static.cninfo.com.cn/finalpage/2026-03-09/1225002666.PDF,https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-03-10/f019f96b-b960-410b-b88f-08838a36d81b.PDF,2026-03-10,,2025-12-31,第二节主要会计数据和财务指标、第八节合并资产负债表,正文已核对；采用可核验的深交所披露日期
+S13,pre_cutoff,发行人，经巨潮资讯网披露,亿纬锂能2025年年度报告,https://static.cninfo.com.cn/finalpage/2026-03-28/1225045391.PDF,,2026-03-28,,2025-12-31,第二节主要会计数据和财务指标、第八节合并资产负债表,正文已核对
+S14,pre_cutoff,发行人，经巨潮资讯网披露,国轩高科2025年第三季度报告,https://static.cninfo.com.cn/finalpage/2025-10-25/1224733537.PDF,,2025-10-25,,2025-09-30,第1页主要会计数据和财务指标、合并资产负债表及年初至报告期末现金流量表,正文已核对
+S15,pre_cutoff,中债估值中心日评，经搜狐转载,中债收益率曲线和指数日评 2026年2月6日,https://www.sohu.com/a/984662271_121118713,,2026-02-06,19:46,,【中债收益率曲线】国债及中短期票据（AAA）段,当日转载正文已核对，仅摘录公开节点
+S16,pre_cutoff,中债估值中心日评，经搜狐转载,中债收益率曲线和指数日评 2026年3月23日,https://www.sohu.com/a/1000282800_121118713,,2026-03-23,19:13,,【中债收益率曲线】国债及中短期票据（AAA）段,当日转载正文已核对，仅摘录公开节点
+S17,pre_cutoff,中债估值中心日评，经搜狐转载,中债收益率曲线和指数日评 2026年4月23日,https://www.sohu.com/a/1013636551_121118713,,2026-04-23,19:20,,【中债收益率曲线】国债及中短期票据（AAA）段,当日转载正文已核对，仅摘录公开节点
+S18,methodology,中央国债登记结算有限责任公司,中债国债及其他债券收益率曲线和编制说明,https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/more?locale=cn_zh,,,,,曲线页面说明及当日曲线入口,说明可核对；历史目标日期精确节点未取得
+S19,methodology,上海清算所,到期收益率曲线,https://www.shclearing.cn/cpgz/zqjqysp/dqsylqx/,,,,,估值与指数到期收益率曲线页面,历史切片及AA+评级口径未核验
+S20,post_cutoff,中国外汇交易中心,26中创新航MTN001（科创债）上市流通公告,https://www.chinamoney.org.cn/chinese/ltss1/20260427/3325575.html,,2026-04-27,15:50,,交易要素表,正文已核对，仅用于事后验证
+S21,post_cutoff,发行人，经中国货币网披露,中创新航当期发行情况公告,https://www.chinamoney.com.cn/chinese/zqfxgg/20260428/3327349.html,,2026-04-28,,,发行结果公告条目,仅核对公告元数据；事后数据采用 S20
+S22,post_cutoff,发行人，经香港交易所披露,中创新航2025年年度报告全文,https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900020_c.pdf,,2026-04-29,,2025-12-31,联交所年报披露日期,估值截止后公开；未用于事前财务表
+S23,post_cutoff,中国外汇交易中心,26宁德时代MTN002（科创债）上市流通公告,https://www.chinamoney.com.cn/chinese/ltss1/20260430/3333619.html,,2026-04-30,,,交易要素表的发行日,估值截止后发行；未进入发行筛查台账
+S24,post_cutoff,上海清算所,26国轩高科GN002交易流通要素公告,https://www.shclearing.com.cn/xxpl/jyltysgg/GN_3/202604/t20260429_1776432.html,,2026-04-29,,,交易要素表的发行日,估值截止后发行；未进入发行筛查台账
+S25,post_cutoff,市场周报，经新浪财经转载,债市周报 4.17–4.23,https://finance.sina.com.cn/money/fund/jjgsgd/2026-04-24/doc-inhvscxq2765578.shtml,,2026-04-24,,,利率债周内回顾，4月23日国债收益率,事后交叉线索，未替代原日终曲线
+S26,other_target,中国外汇交易中心,26中联重科MTN002（科创债）上市流通公告,https://www.chinamoney.com.cn/chinese/ltss1/20260710/3373806.html,,2026-07-10,14:00,,交易要素表,选券调查；其发行后披露不进入任何事前输入
+S27,other_target,东海投资债市资讯，经新浪财经转载,7月9日银行间市场发行报道,https://finance.sina.com.cn/wm/2026-07-09/doc-inihfyeq4105188.shtml,,2026-07-09,17:59,,银行间债券市场动态，7月9日发行券列表,选券调查；簿记区间仅有此发行当日报道
+S28,other_target,发行人，经中国货币网披露,中联重科2026年度第一期科技创新债券发行情况公告,https://www.chinamoney.com.cn/chinese/zqfxgg/20260708/3372732.html,,2026-07-08,17:10,,发行情况公告条目,选券调查；仅核对同主体券结果公告元数据
+S29,other_target,发行人，经中国货币网披露,金风科技2026年度第一期科技创新债券募集说明书,https://www.chinamoney.com.cn/dqs/cm-s-notice-query/fileDownLoad.do?contentId=3308198&mode=save&priority=0#page=1,https://www.chinamoney.com.cn/chinese/zqfxgg/20260401/3308198.html,2026-04-01,,,发行条款的期限、续期选择权和递延付息,选券调查；存在可续期及递延付息结构
+S30,methodology,中国银行间市场交易商协会,关于推出科技创新债券 构建债市“科技板”的通知,https://www.nafmii.org.cn/ggtz/tz/202505/t20250507_322039.html,,2025-05-07,,,中市协发〔2025〕86号，产品及发行注册安排,正文已核对
+S31,methodology,中国外汇交易中心,债券收盘收益率曲线,https://www.chinamoney.org.cn/chinese/bkcurvclosedy/,,,,,模型所需国债与中短期票据历史曲线的检索入口,页面可访问，历史切片及评级口径未核验
+S32,pre_cutoff,中债估值中心日评，经搜狐转载,中债收益率曲线和指数日评 2026年3月20日,https://www.sohu.com/a/999132538_121118713,,2026-03-20,19:30,,【中债收益率曲线】国债及中短期票据（AAA）段,当日转载正文已核对，仅摘录公开节点
