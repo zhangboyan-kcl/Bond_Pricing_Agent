@@ -1,5 +1,4 @@
 """Financial views backed by the same Python tool results as the Agent."""
-from pathlib import Path
 
 import altair as alt
 import pandas as pd
@@ -10,6 +9,8 @@ from bond_pricing.backtest import validate_outcomes
 from bond_pricing.demo import ROOT
 from bond_pricing.research import ResearchCase
 from bond_pricing.verification import post_issue_verification
+
+from .references import repository_document
 from bond_pricing.schema import InputError
 
 NAVY = "#173f6b"
@@ -349,7 +350,7 @@ def research_verification(research):
     document("事后数据、冻结版本及披露日期", result)
 
 
-def verification_page(engine):
+def verification_page(engine, *, allow_upload=True):
     from bond_pricing import PricingEngine
     from bond_pricing.demo import original_case
 
@@ -366,24 +367,25 @@ def verification_page(engine):
     if curated:
         st.subheader("真实发行验证")
         research_verification(engine)
-    st.subheader("自备历史样本验证" if curated else "历史发行定价验证")
-    uploaded = st.file_uploader("事后发行结果 JSON", type=["json"], key="outcomes_upload")
-    if uploaded:
-        payload = import_case(uploaded.getvalue())
-        validated = validate_outcomes(payload.get("outcomes"), payload.get("evaluation_date"), payload.get("data_type"))
-        st.caption("数据类别 " + ("模拟" if validated["data_type"] == "simulated" else "用户提供的真实资料"))
-    else:
-        validated = None if curated else validate_outcomes([], engine.as_of.isoformat(), engine.data_type)
-    if validated is not None:
-        a, b, c = st.columns(3)
-        a.metric("验证样本", validated["sample_size"])
-        b.metric("MAE", fmt(validated["mae_bp"], " BP"))
-        c.metric("RMSE", fmt(validated["rmse_bp"], " BP"))
-        document("事后误差与证据", validated)
+    if allow_upload:
+        st.subheader("自备历史样本验证" if curated else "历史发行定价验证")
+        uploaded = st.file_uploader("事后发行结果 JSON", type=["json"], key="outcomes_upload")
+        if uploaded:
+            payload = import_case(uploaded.getvalue())
+            validated = validate_outcomes(payload.get("outcomes"), payload.get("evaluation_date"), payload.get("data_type"))
+            st.caption("数据类别 " + ("模拟" if validated["data_type"] == "simulated" else "用户提供的真实资料"))
+        else:
+            validated = None if curated else validate_outcomes([], engine.as_of.isoformat(), engine.data_type)
+        if validated is not None:
+            a, b, c = st.columns(3)
+            a.metric("验证样本", validated["sample_size"])
+            b.metric("MAE", fmt(validated["mae_bp"], " BP"))
+            c.metric("RMSE", fmt(validated["rmse_bp"], " BP"))
+            document("事后误差与证据", validated)
     for label, path in (
         ("业务 SOP", "AGENTS.md"), ("Agent 工作流", "docs/工具调用流程.md"),
         ("技术架构", "docs/Agent技术架构.md"), ("金融模型说明与局限性", "docs/金融模型说明.md"),
         ("重建记录与测试", "docs/重建记录.md"),
     ):
         with st.expander(label):
-            st.markdown((ROOT / Path(path)).read_text(encoding="utf-8"))
+            st.markdown(repository_document(path))

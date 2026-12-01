@@ -12,7 +12,7 @@ except ImportError:
 @unittest.skipUnless(AppTest, "Install requirements.txt to execute Streamlit integration tests")
 class RealResearchStreamlitTests(unittest.TestCase):
     def setUp(self):
-        self.at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=20).run()
+        self.at = AppTest.from_string("from app import main\nmain(public=False)", default_timeout=20).run()
 
     def set_case(self, index):
         self.at.selectbox(key="selected_bond").set_value(index).run()

@@ -16,7 +16,7 @@ bash scripts/setup_environment.sh
 .venv/bin/python -m unittest discover -v
 ```
 
-侧栏切换案例和六个页面。服务器配置 `DEEPSEEK_API_KEY` 后，可选择真实 LLM 模式，默认 DeepSeek `deepseek-flash`。宁德时代完整研究的复核配置为 `deepseek-v4-pro` 与思考强度 `high`。事前 Agent 使用专用证据集，实际发行数据在“模型验证与项目说明”页主动读取。
+侧栏切换案例和六个页面。网页默认以公开展示配置打开宁德时代案例，提供历史真实报告、脱敏执行记录和本地复算。授权即时研究使用服务端 Secrets 和 `deepseek-v4-pro` 的 `high` 思考强度。本机开发配置和终端 Agent 保留原有环境变量入口。实际发行数据在“模型验证与项目说明”页主动读取。[Community Cloud 部署与公开验收](docs/Community-Cloud部署.md)
 
 ```bash
 .venv/bin/python -m bond_agent --builtin catl --mode offline

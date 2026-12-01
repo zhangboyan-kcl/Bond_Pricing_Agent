@@ -1,0 +1,92 @@
+{
+  "record_type": "historical_live",
+  "case": "26宁德时代MTN007B",
+  "as_of": "2026-09-20",
+  "provider": "deepseek",
+  "model": "deepseek-v4-pro",
+  "reasoning_effort": "high",
+  "api_requests": 5,
+  "successful_responses": 5,
+  "reasoning_responses": 5,
+  "reported_total_tokens": 54780,
+  "events": [
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "bond_info",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "industry_issuance",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "issuer_credit",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "comparable_bonds",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "research_evidence",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "benchmark_curve",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "terms_analysis",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:20+08:00",
+      "round": 1,
+      "tool": "market_change",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:27+08:00",
+      "round": 2,
+      "tool": "debt_stress",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:27+08:00",
+      "round": 2,
+      "tool": "issue_pricing",
+      "status": "blocked"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:27+08:00",
+      "round": 2,
+      "tool": "valuation_status",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:31+08:00",
+      "round": 3,
+      "tool": "conditional_pricing",
+      "status": "ok"
+    },
+    {
+      "time_cst": "2026-12-01T15:12:31+08:00",
+      "round": 3,
+      "tool": "subscription_review",
+      "status": "blocked"
+    }
+  ]
+}

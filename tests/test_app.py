@@ -1,5 +1,4 @@
 import os
-from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -15,7 +14,7 @@ except ImportError:
 @unittest.skipUnless(AppTest, "Install requirements.txt to execute Streamlit integration tests")
 class StreamlitTests(unittest.TestCase):
     def setUp(self):
-        self.at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=20).run()
+        self.at = AppTest.from_string("from app import main\nmain(public=False)", default_timeout=20).run()
         self.engine = PricingEngine(original_case())
 
     def page(self, name):
@@ -53,7 +52,7 @@ class StreamlitTests(unittest.TestCase):
         for page, count in (("行业发行分析", 4), ("信用债发行定价", 1)):
             with self.subTest(page=page):
                 self.page(page)
-                charts = self.at.get("arrow_vega_lite_chart")
+                charts = self.at.get("vega_lite_chart") or self.at.get("arrow_vega_lite_chart")
                 self.assertEqual(len(charts), count)
                 for chart in charts:
                     spec = json.loads(chart.proto.spec)

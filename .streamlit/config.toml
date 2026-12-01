@@ -7,9 +7,13 @@ font = "sans serif"
 
 [client]
 toolbarMode = "minimal"
+showErrorDetails = "none"
 
 [browser]
 gatherUsageStats = false
 
 [server]
+enableXsrfProtection = true
+enableCORS = true
+enableStaticServing = false
 maxUploadSize = 5
