@@ -1,0 +1,47 @@
+{
+  "data_type": "模拟；所有调整及权重均为演示假设",
+  "selected": [
+    {
+      "bond": "A",
+      "spread_bp": 45.0,
+      "weight": 0.3
+    },
+    {
+      "bond": "B",
+      "spread_bp": 50.0,
+      "weight": 0.4
+    },
+    {
+      "bond": "C",
+      "spread_bp": 55.0,
+      "weight": 0.3
+    }
+  ],
+  "excluded": [
+    {
+      "bond": "D",
+      "reason": [
+        "rating不匹配"
+      ]
+    },
+    {
+      "bond": "E",
+      "reason": [
+        "期限不匹配"
+      ]
+    }
+  ],
+  "weighted_spread_bp": 50.0,
+  "fair_yield_pct": 2.28,
+  "scenario_range_pct": [
+    2.18,
+    2.38
+  ],
+  "quote_gap_bp": 7.0,
+  "cash_available": 18,
+  "debt_service_due": 17.2,
+  "coverage": 1.0465,
+  "cash_surplus": 0.8,
+  "price_test_pass": true,
+  "status": "待人工审批；不可自动申购"
+}
